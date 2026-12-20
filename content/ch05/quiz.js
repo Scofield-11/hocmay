@@ -92,7 +92,7 @@ COURSE[5].quiz = [
       },
       {
         "text": "Dương lớn",
-        "why": "ŷ≤1 nên ŷ−1 không dương."
+        "why": "Vì ŷ−1 tiến đến 0, nhân với một đặc trưng hữu hạn cố định vẫn cho số tiến đến 0. Đặc trưng âm có thể đổi dấu tích nhưng không đổi giới hạn."
       },
       {
         "text": "Gần 0",

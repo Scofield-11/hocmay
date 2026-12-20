@@ -10,95 +10,87 @@ function sourceLink(file, page, label) {
     "</a>"
   );
 }
-function slideReader(ranges) {
-  if (!ranges.length) return "";
-  const pages = ranges.flatMap(([file, a, b]) =>
-    Array.from({ length: b - a + 1 }, (_, i) => ({ file, p: a + i })),
-  );
-  return (
-    '<details class="slide-reader" data-pages="' +
-    attr(JSON.stringify(pages)) +
-    '"><summary>' +
-    svg("panels-top-left") +
-    "Đọc slide gốc (" +
-    pages.length +
-    ' trang)</summary><div class="viewer"></div></details>'
-  );
+function lessonSource(ch,s) {
+  if (!s.slides.length) return studySources(ch,s);
+  const count=s.slides.reduce((n,[,a,b])=>n+b-a+1,0);
+  return `<button class="slide-reader" type="button" aria-haspopup="dialog" aria-controls="slideDialog">
+    ${svg("panels-top-left")}Mở slide gốc <span>${count} trang</span>${svg("chevron-right")}</button>`;
 }
-function bindSlides(ch) {
-  document.querySelectorAll(".slide-reader").forEach((d) => {
-    let n = 0;
-    const pages = JSON.parse(d.dataset.pages),
-      viewer = d.querySelector(".viewer");
-    function show() {
-      const { file, p } = pages[n];
-      const notes = COURSE[ch].slides[file];
-      const jump =
-        '<label class="slide-jump">Trang trong mục <select aria-label="Chọn trang slide">' +
-        pages
-          .map(
-            (v, j) =>
-              '<option value="' +
-              j +
-              '" ' +
-              (j === n ? "selected" : "") +
-              ">" +
-              esc(SOURCES[v.file].replace(".pdf", "")) +
-              " · " +
-              v.p +
-              "</option>",
-          )
-          .join("") +
-        "</select></label>";
-      viewer.innerHTML =
-        jump +
-        '<img alt="' +
-        attr(SOURCES[file].replace(".pdf", "") + " · trang " + p) +
-        '" src="assets/slides/' +
-        String(file).padStart(2, "0") +
-        "/" +
-        p +
-        '.webp"><p class="slide-note">' +
-        rich(notes[p - 1]) +
-        '</p><div class="qfoot">' +
-        sourceLink(file, p, "PDF · tr. " + p) +
-        '<div><button class="soft" data-prev aria-label="Slide trước" ' +
-        (n === 0 ? "disabled" : "") +
-        ">" +
-        svg("arrow-left") +
-        "</button><span>" +
-        (n + 1) +
-        " / " +
-        pages.length +
-        '</span><button class="soft" data-next aria-label="Slide sau" ' +
-        (n === pages.length - 1 ? "disabled" : "") +
-        ">" +
-        svg("arrow-right") +
-        "</button></div></div>";
-      viewer.querySelector("select").onchange = (e) => {
-        n = Number(e.target.value);
-        show();
-        viewer.querySelector("select").focus();
-      };
-      viewer.querySelector("[data-prev]").onclick = () => {
-        n--;
-        show();
-        viewer.querySelector("[data-prev]:not(:disabled),[data-next]").focus();
-      };
-      viewer.querySelector("[data-next]").onclick = () => {
-        n++;
-        show();
-        (
-          viewer.querySelector("[data-next]:not(:disabled)") ||
-          viewer.querySelector("[data-prev]")
-        ).focus();
-      };
+
+// Use the lesson's ranges, including gaps and transitions between PDF files.
+function bindSlides(ch,id) {
+  const opener=main.querySelector(".slide-reader");
+  if (!opener) return;
+  const section=sectionOf(ch,id);
+  const pages=section.slides.flatMap(([file,a,b])=>
+    Array.from({length:b-a+1},(_,offset)=>({file,p:a+offset})));
+  const multiple=pages.length>1;
+  const dialog=document.getElementById("slideDialog");
+  let current=0;
+  opener.onclick=()=>{
+    dialog.innerHTML=`<div class="dialog-head"><h2 id="slideTitle">Slide gốc · ${esc(section.title)}</h2>
+      <button class="icon" aria-label="Đóng slide" data-close>${svg("x")}</button></div>
+      <div class="slide-tools">
+        ${multiple?`<select class="slide-jump" aria-label="Chọn trang slide">
+          ${pages.map(({file,p},i)=>`<option value="${i}">Trang ${p} · ${esc(SOURCES[file].replace(/\.pdf$/i,""))}</option>`).join("")}
+        </select>`:'<div data-pdf></div>'}
+        <button class="soft" data-slide-zoom aria-pressed="false">Phóng to</button>
+      </div>
+      <div class="viewer" tabindex="0" role="region" aria-label="Slide và lời dẫn">
+        <img alt=""><p class="slide-note"></p>
+      </div>
+      ${multiple?`<div class="slide-footer"><div data-pdf></div>
+        <div><button class="soft" data-prev aria-label="Slide trước">${svg("arrow-left")}</button>
+        <span aria-live="polite" data-position></span>
+        <button class="soft" data-next aria-label="Slide sau">${svg("arrow-right")}</button></div>
+      </div>`:""}`;
+    const find=selector=>dialog.querySelector(selector);
+    const viewer=find(".viewer"), image=find("img"), jump=find(".slide-jump");
+    const prev=find("[data-prev]"), next=find("[data-next]"), zoom=find("[data-slide-zoom]");
+    function resize(expand) {
+      viewer.classList.toggle("expanded",expand);
+      zoom.setAttribute("aria-pressed",expand);
+      zoom.textContent=expand?"Thu vừa":"Phóng to";
+      viewer.scrollTo(0,0);
     }
-    d.ontoggle = () => {
-      if (d.open && !viewer.children.length) show();
+    function show(index) {
+      if (index<0 || index>=pages.length) return;
+      current=index;
+      const {file,p}=pages[index];
+      image.alt=SOURCES[file].replace(/\.pdf$/i,"")+" · trang "+p;
+      image.src=`assets/slides/${String(file).padStart(2,"0")}/${p}.webp`;
+      find(".slide-note").innerHTML=rich(COURSE[ch].slides[file][p-1]);
+      find("[data-pdf]").innerHTML=sourceLink(file,p,"PDF · tr. "+p);
+      resize(false);
+      if (!multiple) return;
+      jump.value=String(index);
+      find("[data-position]").textContent=`${index+1} / ${pages.length}`;
+      const active=document.activeElement;
+      prev.disabled=index===0;
+      next.disabled=index===pages.length-1;
+      if (active===prev && prev.disabled) next.focus();
+      if (active===next && next.disabled) prev.focus();
+    }
+    if (multiple) {
+      prev.onclick=()=>show(current-1);
+      next.onclick=()=>show(current+1);
+      jump.onchange=()=>show(Number(jump.value));
+    }
+    zoom.onclick=()=>resize(!viewer.classList.contains("expanded"));
+    find("[data-close]").onclick=()=>dialog.close();
+    dialog.onkeydown=e=>{
+      if (!multiple || e.target===jump || e.altKey || e.ctrlKey || e.metaKey ||
+          (e.target===viewer && viewer.classList.contains("expanded"))) return;
+      if (e.key==="ArrowLeft" || e.key==="ArrowRight") {
+        e.preventDefault();
+        show(current+(e.key==="ArrowLeft"?-1:1));
+      }
     };
-  });
+    show(current);
+    dialog.showModal();
+  };
 }
+
 function lessonPanel(ch, sections, questions, id) {
   const s = sections.find((v) => v.id === id) || sections[0],
     i = sections.indexOf(s);
@@ -138,11 +130,8 @@ function lessonPanel(ch, sections, questions, id) {
     esc(s.title) +
     "</h2>" +
     (s.ext ? '<span class="source-tag">[Mở rộng theo Đề bài tập]</span>' : "") +
-    '<div class="explain-launch"><button type="button" class="explain-btn" id="openExplain"><span class="explain-btn-icon">' +
-    svg("layers") +
-    '</span><span class="explain-btn-copy"><b>Giải thích chi tiết &amp; Mô phỏng trực quan</b><small>Bấm để mở 5 slide hình vẽ trực quan, giải mã từng ký hiệu toán và phòng thí nghiệm tương tác</small></span><span class="explain-btn-cta">Mở slide ' +
-    svg("play") +
-    "</span></button></div>" +
+    lessonSource(ch,s) +
+    intro(ch,s) +
     s.body.map((v) => "<p>" + rich(v) + "</p>").join("") +
     (s.extension
       ? '<section class="extra"><span class="source-tag">[Mở rộng theo Đề bài tập]</span><h3>' +
@@ -151,17 +140,16 @@ function lessonPanel(ch, sections, questions, id) {
         s.extension.body.map((line) => "<p>" + rich(line) + "</p>").join("") +
         "</section>"
       : "") +
-    '<div class="formula"><span>' +
-    svg("sigma") +
-    'Công thức & nguyên lý</span><div class="math-block" tabindex="0" role="region" aria-label="Công thức toán">' +
-    math(s.formula, true) +
-    "</div></div>" +
+    reading(ch,s,1) +
     table +
+    reading(ch,s,2) +
+    reading(ch,s,3) +
     "<h3>Ví dụ và diễn giải</h3><p>" +
     rich(s.example) +
     "</p>" +
     (s.id === "pca-chieu" ? pcaWidget() : "") +
-    slideReader(s.slides) +
+    reading(ch,s,4) +
+    practiceLinks(ch,s) +
     '<aside class="callout warn"><strong>' +
     svg("triangle-alert") +
     'Điểm rơi Trắc nghiệm & Bẫy thường gặp</strong><dl class="trap-list"><dt>Nhớ nhanh</dt><dd>' +
@@ -262,7 +250,7 @@ function bindPCA() {
 }
 function practicePanel(ch, items, id) {
   return (
-    '<div class="practice-list">' +
+      glossaryButton + '<div class="practice-list">' +
     items
       .map(
         (p) =>
@@ -284,7 +272,9 @@ function practicePanel(ch, items, id) {
           p.steps.map((step) => "<li>" + rich(step) + "</li>").join("") +
           "</ol>" +
           (p.code
-            ? '<div class="code-head"><b>Python</b><button class="soft copy">' +
+            ? '<h2>Đọc mã cùng phép tính tay</h2><p>'+rich(COURSE[ch].guide.python[p.id])+'</p>' +
+              '<details class="hint"><summary>Lần đầu đọc Python</summary><p>Đọc từ trên xuống. Dấu = đặt tên ở trái cho giá trị tính ở phải. Dấu == kiểm tra bằng nhau. Dấu # mở lời chú thích. Lệnh import lấy công cụ đã viết sẵn. Các dòng thụt vào thuộc cùng một khối, chẳng hạn việc cần lặp sau for.</p><p>Trong bảng X, X[0] là dòng đầu. X[:, 0] lấy cột đầu trên mọi dòng. Dấu * nhân từng phần tử mảng, **2 là bình phương và @ là nhân ma trận. Hàm print in ra kết quả. Bạn có thể đối chiếu với đầu ra ngay dưới mã.</p></details>' +
+              '<div class="code-head"><b>Python</b><button class="soft copy">' +
               svg("copy") +
               'Sao chép</button></div><pre tabindex="0" aria-label="Mã Python"><code>' +
               esc(p.code) +
@@ -313,11 +303,9 @@ function practicePanel(ch, items, id) {
   );
 }
 function wireLessons(ch, section) {
-  bindSlides(ch);
+  studyBindings(main);
+  bindSlides(ch,section);
   bindPCA();
-  const explainBtn = document.getElementById("openExplain");
-  if (explainBtn && typeof openExplainer === "function")
-    explainBtn.onclick = () => openExplainer(ch, section);
   const mark = document.getElementById("markLesson");
   if (mark)
     mark.onclick = () => {

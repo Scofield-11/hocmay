@@ -244,15 +244,17 @@ const SIMULATORS = {
       el.querySelector("#stVec").innerHTML = statCards([
         ["Tích vô hướng xᵀz", String(dot)],
         ["Độ dài ‖x‖₂ và ‖z‖₂", nx.toFixed(2) + " · " + nz.toFixed(2)],
-        ["Góc θ (cos θ)", deg + " (" + cos.toFixed(2) + ")"],
+        ["Góc θ (cos θ)", nx && nz ? deg + " (" + cos.toFixed(2) + ")" : "Không xác định"],
         ["Khoảng cách ‖x−z‖₂", dist.toFixed(2)],
       ]);
       el.querySelector("#inVec").textContent =
-        dot === 0 && nx > 0 && nz > 0
+        !nx || !nz
+          ? "Vector không có độ dài bằng 0 và không xác định hướng. Tích vô hướng bằng 0 nhưng không thể chia cho tích hai độ dài để tìm góc."
+          : dot === 0
           ? "Tích vô hướng xᵀz = 0: hai mũi tên vuông góc đúng 90°! Đường nét đứt màu vàng chính là khoảng cách thẳng ‖x − z‖₂."
           : dot > 0
-            ? "Tích vô hướng dương (" + dot + "): hai vector đang hướng về cùng một phía (góc nhọn < 90°)."
-            : "Tích vô hướng âm (" + dot + "): hai vector đang chĩa ngược hướng nhau (góc tù > 90°).";
+            ? "Tích vô hướng dương (" + dot + "): hai vector đang hướng về cùng một phía (góc từ 0° đến dưới 90°)."
+            : "Tích vô hướng âm (" + dot + "): hai vector đang chĩa ngược hướng nhau (góc trên 90° đến 180°).";
     }
     ids.forEach((i) => (i.oninput = draw));
     draw();
@@ -347,7 +349,7 @@ const SIMULATORS = {
         ["Tăng 1 đơn vị x → ŷ đổi", (w >= 0 ? "+" : "") + w.toFixed(1)],
       ]);
       el.querySelector("#inLin").textContent =
-        "Kéo thử b: cả đường thẳng tịnh tiến lên/xuống mà không đổi góc nghiêng. Kéo thử w: độ dốc xoay quanh điểm chốt tím trên trục tung!";
+        "Trục ngang đo diện tích theo chục m², trục đứng đo tỷ đồng. Đổi b làm đường thẳng dời lên hoặc xuống. Đổi w làm đường xoay quanh chấm tại x = 0.";
     }
     sw.oninput = sb.oninput = sx.oninput = draw;
     draw();
@@ -357,8 +359,8 @@ const SIMULATORS = {
     let outlier = false;
     el.innerHTML =
       '<div class="sim-controls">' +
-      '<div class="sim-ctrl"><label for="sMseW">Thử độ dốc w <b id="vMseW">0.9</b></label><input id="sMseW" type="range" min="0.2" max="1.8" step="0.05" value="0.9"></div>' +
-      '</div><div class="sim-btns"><button type="button" class="primary" id="bOptW">Nhảy tới nghiệm tối ưu w*</button><button type="button" class="soft" id="bOut">Thêm 1 điểm ngoại lai: TẮT</button></div>' +
+      '<div class="sim-ctrl"><label for="sMseW">Thử độ dốc w <b id="vMseW">0.9</b></label><input id="sMseW" type="range" min="0.2" max="1.8" step="0.01" value="0.9"></div>' +
+      '</div><div class="sim-btns"><button type="button" class="primary" id="bOptW">Lấy w* làm tròn đến 0,01</button><button type="button" class="soft" id="bOut">Đổi giá trị y ở x = 4 thành 7,2 · TẮT</button></div>' +
       '<div class="sim-svg-wrap" id="gMse"></div><div class="sim-stats" id="stMse"></div><div class="sim-insight" id="inMse"></div>';
     const sw = el.querySelector("#sMseW"), bOpt = el.querySelector("#bOptW"), bOut = el.querySelector("#bOut");
     function pts() {
@@ -369,14 +371,14 @@ const SIMULATORS = {
       return p.reduce((s, [x, y]) => s + x * y, 0) / p.reduce((s, [x]) => s + x * x, 0);
     }
     bOpt.onclick = () => { sw.value = optW().toFixed(2); draw(); };
-    bOut.onclick = () => { outlier = !outlier; bOut.textContent = "Thêm 1 điểm ngoại lai: " + (outlier ? "BẬT" : "TẮT"); draw(); };
+    bOut.onclick = () => { outlier = !outlier; bOut.textContent = "Đổi giá trị y ở x = 4 thành 7,2 · " + (outlier ? "BẬT" : "TẮT"); draw(); };
     function draw() {
       const w = Number(sw.value), p = pts();
       el.querySelector("#vMseW").textContent = w.toFixed(2);
-      const px = (x) => 70 + x * 82, py = (y) => 195 - y * 22;
+      const px = (x) => 70 + x * 74, py = (y) => 195 - y * 22;
       let sq = "", sumRaw = 0, sumSq = 0;
       for (const [x, y] of p) {
-        const yh = w * x, e = yh - y;
+        const yh = w * x, e = y - yh;
         sumRaw += e;
         sumSq += e * e;
         const y1 = py(y), y2 = py(yh), side = Math.abs(y2 - y1);
@@ -392,14 +394,14 @@ const SIMULATORS = {
         sq + "</svg>";
       const mse = sumSq / p.length;
       el.querySelector("#stMse").innerHTML = statCards([
-        ["Tổng lỗi chưa bình phương", sumRaw.toFixed(2)],
+        ["Tổng phần dư y − ŷ", sumRaw.toFixed(2)],
         ["MSE = trung bình ô vuông", mse.toFixed(3)],
         ["RMSE = √MSE", Math.sqrt(mse).toFixed(3)],
         ["Nghiệm chuẩn w*", optW().toFixed(2)],
       ]);
       el.querySelector("#inMse").textContent = outlier
-        ? "Nhìn ô vuông màu đỏ khổng lồ ở x=4: vì lấy BÌNH PHƯƠNG diện tích, chỉ 1 điểm ngoại lai cũng tạo ô vuông rất to kéo tuột đường xanh lệch lên!"
-        : "Mỗi ô vuông đỏ có diện tích đúng bằng (ŷᵢ − yᵢ)². Bình phương tối thiểu chính là xoay đường xanh sao cho TỔNG DIỆN TÍCH các hình vuông đỏ nhỏ nhất!";
+        ? "Ở x = 4, đã thay 3,9 bằng 7,2. Phần dư hiện bằng " + (7.2-4*w).toFixed(2) + ". Diện tích tỷ lệ với bình phương phần dư. So w* trước và sau khi thay điểm này."
+        : "Trục ngang là x, trục đứng là y. Mỗi cạnh ô vuông đo độ lớn phần dư theo thang y. Chọn w để tổng diện tích nhỏ nhất. Ở đây buộc đường đi qua gốc nên b = 0.";
     }
     sw.oninput = draw;
     draw();
@@ -410,45 +412,43 @@ const SIMULATORS = {
       '<div class="sim-controls"><div class="sim-ctrl"><label for="sDeg">Bậc đa thức của mô hình <b id="vDeg">Bậc 1</b></label><input id="sDeg" type="range" min="1" max="3" step="1" value="1"></div></div>' +
       '<div class="sim-svg-wrap" id="gKhop"></div><div class="sim-stats" id="stKhop"></div><div class="sim-insight" id="inKhop"></div>';
     const sd = el.querySelector("#sDeg");
-    const states = [
-      {
-        name: "Bậc 1 (Đường thẳng cứng)",
-        tr: 24, va: 26,
-        path: "M 60 155 L 460 55",
-        msg: "THIẾU KHỚP (Underfitting): Đường thẳng quá cứng không uốn theo xu hướng cong của dữ liệu. Cả lỗi Train (24) lẫn Validation (26) đều cao!",
-      },
-      {
-        name: "Bậc 2 (Đường cong mượt)",
-        tr: 4, va: 5,
-        path: "M 60 170 Q 255 15 460 135",
-        msg: "KHỚP TỐT (Good Fit): Đường cong nắm đúng quy luật chung và bỏ qua nhiễu lẻ tẻ. Lỗi Train (4) và Validation (5) đều thấp và sát nhau!",
-      },
-      {
-        name: "Bậc 9 (Uốn gắt học vẹt nhiễu)",
-        tr: 0.1, va: 30,
-        path: "M 60 165 C 105 20, 145 190, 185 88 C 225 10, 265 135, 310 55 C 355 5, 405 195, 460 130",
-        msg: "QUÁ KHỚP (Overfitting): Đường dự báo uốn lượn dữ dội để đi xuyên qua mọi chấm nhiễu! Lỗi Train sập về 0,1 nhưng lỗi Validation vọt lên 30 (Δgen = 29,9).",
-      },
+    // Closed-form least-squares fits for the five symmetric training points.
+    const train=[[-2,2],[-1,4],[0,7],[1,4],[2,2]];
+    const val=[-1.5,-.5,.5,1.5].map(x=>[x,5.8-x*x]);
+    const models=[
+      ["Bậc 1", "3,8 + 0x", x=>3.8,"Đường thẳng nằm ngang vì hai nửa đối xứng. Nó bỏ qua đoạn nhô lên ở giữa."],
+      ["Bậc 2", "5,8 − x²", x=>5.8-x*x,"Đường này chấp nhận lệch 1,2 ở x = 0. Nó trúng cả bốn điểm xác thực trong ví dụ tự đặt."],
+      ["Bậc 4", "7 − 43x²/12 + 7x⁴/12", x=>7-43*x*x/12+7*x**4/12,"Đường qua cả năm mẫu học nhưng lệch ở các vòng rỗng. Hãy so lỗi xác thực với bậc 2."]
     ];
     function draw() {
-      const s = states[Number(sd.value) - 1];
-      el.querySelector("#vDeg").textContent = s.name;
-      el.querySelector("#gKhop").innerHTML =
-        '<svg viewBox="0 0 520 205" role="img" aria-label="Đường cong đa thức trên dữ liệu nhiễu">' +
-        '<path d="M 60 170 Q 255 15 460 135" fill="none" stroke="#94a3b8" stroke-dasharray="5 4" stroke-width="2"/>' +
-        '<path d="' + s.path + '" fill="none" stroke="#2563eb" stroke-width="3.5"/>' +
-        '<circle cx="60" cy="165" r="5.5" fill="#16a34a"/><circle cx="135" cy="125" r="5.5" fill="#16a34a"/><circle cx="185" cy="88" r="5.5" fill="#16a34a"/>' +
-        '<circle cx="255" cy="82" r="5.5" fill="#16a34a"/><circle cx="310" cy="55" r="5.5" fill="#16a34a"/><circle cx="395" cy="118" r="5.5" fill="#16a34a"/><circle cx="460" cy="130" r="5.5" fill="#16a34a"/>' +
-        '<circle cx="220" cy="64" r="6" fill="none" stroke="#dc2626" stroke-width="2.5"/><circle cx="355" cy="88" r="6" fill="none" stroke="#dc2626" stroke-width="2.5"/>' +
-        '<text x="65" y="24" font-size="12" fill="currentColor">Chấm xanh đặc: Train · Vòng tròn đỏ: Validation mới</text></svg>';
-      el.querySelector("#stKhop").innerHTML = statCards([
-        ["Lỗi học E_train", String(s.tr)],
-        ["Lỗi kiểm định E_val", String(s.va)],
-        ["Độ chênh Δ_gen", (s.va - s.tr).toFixed(1)],
+      const [degree,formula,predict,comment]=models[Number(sd.value)-1];
+      const mse=points=>points.reduce((s,[x,y])=>s+(y-predict(x))**2,0)/points.length;
+      const px=x=>260+100*x,py=y=>180-20*y;
+      const dots=(points,fill)=>points.map(([x,y])=>
+        `<circle cx="${px(x)}" cy="${py(y)}" r="5" fill="${fill}" stroke="currentColor" stroke-width="2"/>`).join("");
+      const path=Array.from({length:201},(_,i)=>{
+        const x=i/50-2;
+        return px(x)+","+py(predict(x));
+      }).join(" ");
+      el.querySelector("#vDeg").textContent=degree;
+      sd.setAttribute("aria-valuetext",degree);
+      el.querySelector("#gKhop").innerHTML=
+        `<svg viewBox="0 0 520 210" role="img" aria-label="Năm chấm học và bốn vòng xác thực. Dự báo ${formula}">
+          <path d="M40 26 V180 H482" fill="none" stroke="currentColor"/>
+          <g font-size="13" fill="currentColor"><text x="20" y="18">y</text><text x="485" y="183">x</text>
+          ${train.map(([x])=>`<text x="${px(x)}" y="200" text-anchor="middle">${x}</text>`).join("")}
+          ${[0,2,4,6].map(y=>`<text x="20" y="${py(y)+4}">${y}</text>`).join("")}
+          <text x="260" y="20" text-anchor="middle">Chấm đặc · Học     /     Vòng rỗng · Xác thực</text></g>
+          <polyline points="${path}" fill="none" stroke="var(--link)" stroke-width="3"/>
+          ${dots(train,"currentColor")}${dots(val,"var(--surface)")}</svg>`;
+      el.querySelector("#stKhop").innerHTML=statCards([
+        ["Dự đoán ŷ", formula],["MSE học",mse(train).toFixed(3)],["MSE xác thực",mse(val).toFixed(3)]
       ]);
-      el.querySelector("#inKhop").textContent = s.msg;
+      el.querySelector("#inKhop").textContent=comment+
+        " Tại x = 0, bình phương lỗi là (7 − "+predict(0).toFixed(1)+")² = "+((7-predict(0))**2).toFixed(2)+
+        ". Tính bình phương độ lệch ở mỗi chấm đặc, cộng cả năm rồi chia 5. Với vòng rỗng, chia cho 4.";
     }
-    sd.oninput = draw;
+    sd.oninput=draw;
     draw();
   },
 
@@ -501,33 +501,40 @@ const SIMULATORS = {
     b1.onclick = () => { mode = "l1"; b1.className = "primary"; b2.className = "soft"; draw(); };
     b2.onclick = () => { mode = "l2"; b2.className = "primary"; b1.className = "soft"; draw(); };
     function draw() {
-      const lam = Number(sl.value), r = Math.max(22, 92 - lam * 28);
+      const lam = Number(sl.value);
       el.querySelector("#vLam").textContent = lam.toFixed(1);
-      const cx = 210, cy = 135;
-      const w1 = mode === "l1" ? (lam >= 0.8 ? 0 : (0.8 - lam) * 1.5) : 1.6 / (1 + lam);
-      const w2 = mode === "l1" ? Math.max(0.2, 2.3 - lam * 0.8) : 2.4 / (1 + 0.6 * lam);
+      // With loss ½||w-u||² the two minimizers are soft thresholding and shrinkage.
+      const cx=220,cy=224,scale=30,u=.8,v=2.4;
+      const fit=a=>mode==="l1"?Math.max(0,a-lam):a/(1+2*lam);
+      const w1=fit(u),w2=fit(v);
+      const r=scale*(mode==="l1"?w1+w2:Math.hypot(w1,w2));
+      const px=cx+scale*w1,py=cy-scale*w2;
+      const ux=cx+scale*u,uy=cy-scale*v;
       const shape = mode === "l1"
         ? '<polygon points="' + cx + "," + (cy - r) + " " + (cx + r) + "," + cy + " " + cx + "," + (cy + r) + " " + (cx - r) + "," + cy + '" fill="rgba(37,99,235,0.15)" stroke="#2563eb" stroke-width="2.5"/>'
         : '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="rgba(22,163,74,0.15)" stroke="#16a34a" stroke-width="2.5"/>';
-      const px = mode === "l1" && w1 === 0 ? cx : cx + r * 0.52,
-        py = mode === "l1" && w1 === 0 ? cy - r : cy - r * 0.85;
       el.querySelector("#gPhat").innerHTML =
-        '<svg viewBox="0 0 520 215" role="img" aria-label="Miền ràng buộc L1 hình thoi và L2 hình tròn">' +
-        '<line x1="60" y1="' + cy + '" x2="460" y2="' + cy + '" stroke="#94a3b8"/><line x1="' + cx + '" y1="15" x2="' + cx + '" y2="205" stroke="#94a3b8"/>' +
-        shape +
-        '<ellipse cx="335" cy="55" rx="95" ry="48" transform="rotate(-20 335 55)" fill="none" stroke="#dc2626" stroke-width="2" stroke-dasharray="5 3"/>' +
-        '<circle cx="335" cy="55" r="4" fill="#dc2626"/><text x="345" y="58" font-size="12" font-weight="700" fill="var(--bad)">Nghiệm không phạt</text>' +
-        '<circle cx="' + px + '" cy="' + py + '" r="7" fill="#f59e0b" stroke="#1e293b" stroke-width="2"/>' +
-        '<text x="68" y="30" font-size="12" font-weight="700" fill="currentColor">Trục đứng w₂ (biến mạnh) · Trục ngang w₁ (biến yếu)</text></svg>';
+        `<svg viewBox="0 0 520 325" role="img" aria-label="Miền ràng buộc và đường đồng mức tiếp xúc tại nghiệm có phạt">
+          <path d="M60 ${cy} H460 M${cx} 26 V315" stroke="currentColor"/>
+          ${shape}
+          <circle cx="${ux}" cy="${uy}" r="${Math.hypot(px-ux,py-uy)}" fill="none" stroke="var(--bad)" stroke-width="2" stroke-dasharray="5 3"/>
+          <circle cx="${ux}" cy="${uy}" r="4" fill="var(--bad)"/>
+          <circle cx="${px}" cy="${py}" r="6" fill="#f59e0b" stroke="currentColor" stroke-width="2"/>
+          <g font-size="14" fill="currentColor"><text x="232" y="28">w₂</text><text x="470" y="229">w₁</text>
+          <text x="335" y="146">Tâm nét đứt</text><text x="335" y="166">(0,8 ; 2,4)</text>
+          <text x="60" y="45">Chấm vàng</text><text x="60" y="64">là nghiệm</text></g></svg>`;
       el.querySelector("#stPhat").innerHTML = statCards([
         ["Kiểu phạt", mode === "l1" ? "L1: λ(|w₁|+|w₂|)" : "L2: λ(w₁²+w₂²)"],
         ["Hệ số biến yếu w₁", w1.toFixed(2)],
         ["Hệ số biến mạnh w₂", w2.toFixed(2)],
       ]);
       el.querySelector("#inPhat").textContent =
-        mode === "l1"
-          ? "Hình thoi L1 có ĐỈNH NHỌN nằm ngay trên trục đứng w₂: vòng elip đỏ dễ chạm trúng đỉnh nhọn, ép biến yếu w₁ = 0 tròn trĩnh (tự động lọc bỏ biến thừa)!"
-          : "Hình tròn L2 có biên cong trơn đều: tiếp điểm màu vàng nằm lệch khỏi trục, nên cả w₁ lẫn w₂ đều được co nhỏ mượt mà nhưng w₁ hiếm khi bằng đúng 0.";
+        "Lỗi gốc là một nửa bình phương khoảng cách tới (0,8 ; 2,4). Đường nét đứt nối các điểm có cùng lỗi gốc. Miền tô có mức phạt không vượt mức tại chấm vàng. " +
+        (mode === "l1" ?
+          "L1 trừ λ khỏi mỗi tọa độ dương rồi chặn dưới ở 0. " +
+          (w1===0 ? "λ đã đạt 0,8 nên w₁ bằng 0. Nghiệm chạm đỉnh hình thoi." :
+          "λ chưa tới 0,8. Cả hai hệ số còn dương, nghiệm nằm trên cạnh hình thoi.") :
+          "L2 chia từng tọa độ cho 1 + 2λ. Hai hệ số ban đầu đều dương nên nhỏ đi nhưng vẫn dương khi λ hữu hạn.");
     }
     sl.oninput = draw;
     draw();
@@ -549,7 +556,7 @@ const SIMULATORS = {
         eta: 0.1,
         f: (v) => v * v + 5 * Math.sin(v),
         df: (v) => 2 * v + 5 * Math.cos(v),
-        lbl: "Không lồi (radian): Hố địa phương ≈ 3,84 vs Đáy toàn cục ≈ −1,11",
+        lbl: "Góc tính bằng radian · Đáy x ≈ −1,1105",
       },
       {
         name: "Slide 3.1: x² + 5·sin(x) (x₀=0)",
@@ -557,40 +564,44 @@ const SIMULATORS = {
         eta: 0.1,
         f: (v) => v * v + 5 * Math.sin(v),
         df: (v) => 2 * v + 5 * Math.cos(v),
-        lbl: "Xuất phát từ x₀ = 0 trượt thẳng xuống đáy toàn cục x* ≈ −1,111!",
+        lbl: "Góc tính bằng radian · Đáy x ≈ −1,1105",
       },
     ];
     let fi = 0,
       x = funcs[0].x0,
-      hist = [x];
+      steps = 0, hist = [x];
     el.innerHTML =
       '<div class="sim-btns" id="bGdPreset"></div>' +
       '<div class="sim-controls"><div class="sim-ctrl"><label for="sEta">Bước học η (Learning rate) <b id="vEta">0.20</b></label><input id="sEta" type="range" min="0.05" max="1.05" step="0.05" value="0.20"></div></div>' +
-      '<div class="sim-btns"><button type="button" class="primary" id="bStepGD">Bước 1 bước (x ← x − η·f\'(x))</button><button type="button" class="soft" id="bResetGD">Đặt lại điểm xuất phát x₀</button></div>' +
+      '<div class="sim-btns"><button type="button" class="primary" id="bStepGD">Đi một bước (x ← x − η·f\'(x))</button><button type="button" class="soft" id="bResetGD">Đặt lại điểm xuất phát x₀</button></div>' +
       '<div class="sim-svg-wrap" id="gGD"></div><div class="sim-stats" id="stGD"></div><div class="sim-insight" id="inGD"></div>';
     const se = el.querySelector("#sEta");
     function pickFunc(idx) {
       fi = idx;
       se.value = funcs[fi].eta.toFixed(2);
       x = funcs[fi].x0;
+      steps = 0;
       hist = [x];
       draw();
     }
     el.querySelector("#bStepGD").onclick = () => {
       const eta = Number(se.value),
         fn = funcs[fi];
-      x = Math.max(-5.5, Math.min(5.6, x - eta * fn.df(x)));
+      x -= eta * fn.df(x);
+      steps++;
       hist.push(x);
       if (hist.length > 10) hist.shift();
       draw();
     };
     el.querySelector("#bResetGD").onclick = () => {
       x = funcs[fi].x0;
+      steps = 0;
       hist = [x];
       draw();
     };
     se.oninput = () => {
       x = funcs[fi].x0;
+      steps = 0;
       hist = [x];
       draw();
     };
@@ -613,11 +624,16 @@ const SIMULATORS = {
         (b) => (b.onclick = () => pickFunc(Number(b.dataset.fi))),
       );
       el.querySelector("#vEta").textContent = eta.toFixed(2);
-      const px = (v) => 245 + v * 41,
-        py = (y) => Math.max(14, Math.min(186, 162 - y * 4.4));
-      let curve = "M ";
-      for (let v = -5.2; v <= 5.55; v += 0.15)
-        curve += px(v).toFixed(1) + " " + py(fn.f(v)).toFixed(1) + " ";
+      const radius = Math.max(5.6,...hist.map(Math.abs));
+      const px = v => 260 + 220*v/radius;
+      const py = y => 172 - 147*y/(fi ? radius**2+5 : radius**2+4*radius+5);
+      const curve = Array.from({length:201},(_,i)=>{
+        const v=radius*(i/100-1);
+        return (i?"L":"M")+px(v)+" "+py(fn.f(v));
+      }).join("");
+      const slope=fn.df(x), half=radius*.13;
+      const tangent=[Math.max(-radius,x-half),Math.min(radius,x+half)].map(
+        v=>px(v)+" "+py(fn.f(x)+slope*(v-x))).join(" L");
       let trail = "";
       for (let i = 0; i < hist.length; i++) {
         const vx = hist[i],
@@ -650,6 +666,10 @@ const SIMULATORS = {
         '<path d="' +
         curve +
         '" fill="none" stroke="#2563eb" stroke-width="3"/>' +
+        `<path d="M260 16 V186 M${px(-radius)} 172 H${px(radius)}" stroke="currentColor" opacity=".65"/>
+         <path d="M${tangent}" fill="none" stroke="var(--ink)" stroke-dasharray="5 3" stroke-width="3"/>
+         <g fill="currentColor" font-size="14"><text x="270" y="17">f(x)</text><text x="492" y="177">x</text>
+         <text x="238" y="168">0</text></g>` +
         trail +
         '<text x="260" y="201" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">' +
         esc(fn.lbl) +
@@ -658,16 +678,20 @@ const SIMULATORS = {
         ["Vị trí hiện tại x_t", x.toFixed(4)],
         ["Đạo hàm f'(x_t)", fn.df(x).toFixed(4)],
         ["Giá trị hàm f(x_t)", fn.f(x).toFixed(4)],
-        ["Số bước đã đi", String(hist.length - 1)],
+        ["Số bước đã đi", String(steps)],
       ]);
+      const next = x - eta*slope;
+      el.querySelector("#bStepGD").disabled = Math.abs(next)>1e6;
       el.querySelector("#inGD").textContent =
-        fi === 1
-          ? "Bẫy hàm không lồi (Slide 3.1): xuất phát ở x₀ = +5 làm viên bi rơi vào hố cực tiểu ĐỊA PHƯƠNG x ≈ 3,8375 (f ≈ 11,51) và bị kẹt lại đó vì f'(x) = 0! Hãy chuyển sang nút x₀ = 0 để thấy đáy toàn cục −1,1105."
-          : eta >= 1
-            ? "NGUY HIỂM (η ≥ 1): Bước học quá dài làm viên bi nhảy vọt qua đáy sang bờ đối diện cao hơn cũ (dao động / phân kỳ)!"
-            : eta > 0.55
-              ? "0,5 < η < 1: Viên bi nhảy zíc-zắc qua lại hai bên sườn thung lũng nhưng vẫn hội tụ dần về đáy."
-              : "Chuẩn BT 3.26: với η = 0,20 từ x₀ = 5, bấm 4 lần liên tiếp bạn sẽ thu được đúng chuỗi 3,8000 → 3,0800 → 2,6480 → 2,3888!";
+        "Nét đứt qua chấm lớn là tiếp tuyến. Độ dốc của nó cho biết hướng đi. Bước tới lấy " +
+        x.toFixed(4) + " − " + eta + " × (" + slope.toFixed(4) + ") ≈ " + next.toFixed(4) +
+        ". Hình giữ 10 vị trí gần nhất và tự đổi thang đo. " +
+        (Math.abs(next)>1e6 ? "Dừng vì trị tuyệt đối sắp vượt một triệu. Hãy giảm bước học." :
+        fi ? "Không lồi chưa chắc có nhiều đáy. Với η = 0,1, cả hai điểm đầu 5 và 0 đều tiến đến −1,1105, tại đó f ≈ −3,2464. Thử x = 3,84 thì 2x + 5 cos(x) ≥ 7,68 − 5 > 0, nên đó không thể là điểm dừng. Đổi η có thể gây dao động." :
+        "Vì f′(x) = 2(x − 2), sau mỗi bước khoảng cách tới 2 nhân với |1 − 2η|. " +
+        (eta>1 ? "Khoảng cách tăng dần." : eta===1 ? "Hai vị trí luân phiên cách đều đáy." :
+        eta>.5 ? "Mỗi bước đổi phía và gần đáy hơn." : eta===.5 ? "Một bước tới đáy." :
+        eta===.2 ? "Bốn bước đầu từ 5 cho 3,8 → 3,08 → 2,648 → 2,3888." : "Tiến dần về 2 từ cùng một phía."));
     }
     draw();
   },
@@ -1011,6 +1035,11 @@ const SIMULATORS = {
       }
       el.querySelector("#gEnt").innerHTML =
         '<svg viewBox="0 0 520 200" role="img" aria-label="Đường cong Entropy và hộp 14 viên bi">' +
+        `<g fill="currentColor" font-size="13">
+           <text x="45" y="20">H · ${base2?"bit":"nat"}</text>
+           <text x="13" y="49">${base2?"1":"0,693"}</text>
+           <text x="48" y="191">0</text><text x="150" y="191">p = 0,5</text><text x="302" y="191">1</text>
+           <text x="340" y="20">${k} xanh · ${14-k} đỏ</text></g><path d="M55 32V175" stroke="currentColor"/>`+
         '<line x1="55" y1="175" x2="310" y2="175" stroke="#94a3b8"/><path d="' + path + '" fill="none" stroke="#2563eb" stroke-width="3"/>' +
         '<circle cx="' + (55 + p * 250) + '" cy="' + (175 - (h / maxY) * 130) + '" r="7" fill="#f59e0b" stroke="#1e293b" stroke-width="2"/>' +
         '<rect x="332" y="28" width="164" height="148" rx="10" fill="none" stroke="#64748b" stroke-width="2"/>' + balls + "</svg>";
@@ -1025,7 +1054,7 @@ const SIMULATORS = {
           : k === 7
             ? "Hộp trộn đúng 50–50 (7 xanh, 7 đỏ): khó đoán nhất nên chấm vàng leo lên ĐỈNH CỰC ĐẠI (1,0000 bit hay 0,6931 nat)!"
             : k === 9
-              ? "Đúng tỉ lệ 9 Yes / 5 No của bảng thời tiết trong slide: H = 0,9403 bit (tương đương 0,6518 nat khi chia/nhân ln 2)."
+              ? "Đúng tỉ lệ 9 Yes / 5 No của bảng thời tiết trong slide: H = 0,9403 bit. Nhân số bit với ln 2 được 0,6518 nat. Đổi ngược lại thì chia cho ln 2."
               : "Càng lệch về một màu thì hộp càng dễ đoán và Entropy càng giảm thấp về 0.";
     }
     sk.oninput = draw;
@@ -1177,14 +1206,14 @@ const SIMULATORS = {
         const m = i < k ? mL : mR;
         return '<line x1="' + px(i) + '" y1="' + py(y) + '" x2="' + px(i) + '" y2="' + py(m) + '" stroke="#dc2626" stroke-width="2" stroke-dasharray="3 3"/>' +
           '<circle cx="' + px(i) + '" cy="' + py(y) + '" r="7" fill="#2563eb"/>' +
-          '<text x="' + px(i) + '" y="' + (py(y) - 11) + '" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">' + y + " tỷ</text>";
+          '<text x="' + px(i) + '" y="' + (py(y) + (y < m ? 22 : -12)) + '" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">' + y + " tỷ</text>";
       }).join("");
       el.querySelector("#gVar").innerHTML =
-        '<svg viewBox="0 0 520 195" role="img" aria-label="Cây hồi quy CART dự đoán bằng trung bình từng lá">' +
+        '<svg viewBox="0 0 520 215" role="img" aria-label="Cây hồi quy CART dự đoán bằng trung bình từng lá">' +
         '<line x1="55" y1="' + py(mL) + '" x2="' + cutX + '" y2="' + py(mL) + '" stroke="#16a34a" stroke-width="3.5"/>' +
         '<line x1="' + cutX + '" y1="' + py(mR) + '" x2="465" y2="' + py(mR) + '" stroke="#16a34a" stroke-width="3.5"/>' +
         '<line x1="' + cutX + '" y1="15" x2="' + cutX + '" y2="185" stroke="#f59e0b" stroke-width="3" stroke-dasharray="6 4"/>' +
-        dots + "</svg>";
+        dots + '<text x="260" y="209" font-size="13" text-anchor="middle" fill="currentColor">Nhà 1 → 4 · Nét ngang là giá dự báo (tỷ đồng)</text></svg>';
       el.querySelector("#stVar").innerHTML = statCards([
         ["Trung bình 2 lá (ȳ_L, ȳ_R)", mL.toFixed(1) + " tỷ · " + mR.toFixed(1) + " tỷ"],
         ["Phương sai cha V(S)", "17,00"],
@@ -1216,6 +1245,7 @@ const SIMULATORS = {
       for (let v = -5; v <= 5.05; v += 0.25) path += px(v).toFixed(1) + " " + py(1 / (1 + Math.exp(-v))).toFixed(1) + " ";
       el.querySelector("#gSig").innerHTML =
         '<svg viewBox="0 0 520 198" role="img" aria-label="Đường cong chữ S của hàm Sigmoid">' +
+        '<g fill="currentColor" font-size="13"><text x="27" y="39">1</text><text x="14" y="110">0,5</text><text x="12" y="17">p</text><text x="25" y="179">0</text><text x="485" y="177">z</text><text x="46" y="192">−5</text><text x="250" y="191">0</text><text x="469" y="192">5</text></g>'+
         '<line x1="55" y1="175" x2="475" y2="175" stroke="#94a3b8"/><line x1="265" y1="20" x2="265" y2="185" stroke="#94a3b8"/>' +
         '<line x1="55" y1="' + py(th) + '" x2="475" y2="' + py(th) + '" stroke="#dc2626" stroke-dasharray="5 4" stroke-width="2"/>' +
         '<path d="' + path + '" fill="none" stroke="#2563eb" stroke-width="3.5"/>' +
@@ -1227,7 +1257,7 @@ const SIMULATORS = {
         ["Nhãn sau ngưỡng " + th.toFixed(2), p >= th ? "LỚP 1 (Dương)" : "LỚP 0 (Âm)"],
       ]);
       el.querySelector("#inSig").textContent =
-        "Dù z âm hay dương lớn cỡ nào, đường chữ S luôn ghìm xác suất p nằm gọn trong khoảng mở (0, 1). Đổi ngưỡng đỏ sẽ đổi quyết định lớp mà không cần học lại w!";
+        "Dù z âm hay dương lớn cỡ nào, đường chữ S luôn ghìm xác suất p nằm gọn trong khoảng mở (0, 1). Chỉ khi đưa ngưỡng qua mức p thì nhãn mới đổi. Ở đây p bằng ngưỡng vẫn cho lớp 1.";
     }
     sz.oninput = st.oninput = draw;
     draw();
@@ -1251,6 +1281,7 @@ const SIMULATORS = {
       for (let u = 0.02; u <= 0.985; u += 0.03) path += px(u).toFixed(1) + " " + py(y === 1 ? -Math.log(u) : -Math.log(1 - u)).toFixed(1) + " ";
       el.querySelector("#gBce").innerHTML =
         '<svg viewBox="0 0 520 198" role="img" aria-label="Đường cong hàm phạt Binary Cross-Entropy">' +
+        '<g fill="currentColor" font-size="13"><text x="15" y="18">BCE</text><text x="41" y="38">4</text><text x="41" y="110">2</text><text x="41" y="179">0</text></g>'+
         '<line x1="65" y1="178" x2="470" y2="178" stroke="#94a3b8"/><line x1="65" y1="20" x2="65" y2="178" stroke="#94a3b8"/>' +
         '<path d="' + path + '" fill="none" stroke="#dc2626" stroke-width="3.5"/>' +
         '<circle cx="' + px(p) + '" cy="' + py(loss) + '" r="7.5" fill="#2563eb" stroke="#fff" stroke-width="2"/>' +
@@ -1258,12 +1289,14 @@ const SIMULATORS = {
       el.querySelector("#stBce").innerHTML = statCards([
         ["Nhãn thật y", String(y)],
         ["Mức phạt BCE", loss.toFixed(3)],
-        ["Hệ số đạo hàm (p − y)", (p - y).toFixed(2)],
+        ["Đạo hàm theo z (p − y)", (p - y).toFixed(2)],
       ]);
       el.querySelector("#inBce").textContent =
         loss > 2.2
           ? "PHẠT CỰC NẶNG (" + loss.toFixed(2) + ")! Máy đang rất TỰ TIN nhưng ĐOÁN SAI — đường logarit dựng đứng trừng phạt thói đoán ẩu tự tin và tạo độ dốc lớn để sửa ngay."
-          : "Dự đoán p đang gần nhãn thật y: mức phạt BCE nhỏ sát 0 và độ dốc (p − y) cũng nhỏ lại nhẹ nhàng.";
+          : "Xác suất dành cho nhãn thật là " + (y ? p : 1-p).toFixed(2) +
+            ". Lấy âm log tự nhiên của số này được " + loss.toFixed(3) +
+            ". Đạo hàm theo z " + (y ? "âm nên tăng z sẽ giảm lỗi." : "dương nên giảm z sẽ giảm lỗi.");
     }
     sp.oninput = draw;
     draw();
@@ -1271,7 +1304,7 @@ const SIMULATORS = {
 
   hard(el) {
     el.innerHTML =
-      '<div class="sim-controls"><div class="sim-ctrl"><label for="sSvmW">Độ lớn chuẩn trọng số ‖w‖₂ <b id="vSvmW">1.0</b></label><input id="sSvmW" type="range" min="0.5" max="2.5" step="0.1" value="1.0"></div></div>' +
+      '<div class="sim-controls"><div class="sim-ctrl"><label for="sSvmW">Độ lớn chuẩn trọng số ‖w‖₂ <b id="vSvmW">1.0</b></label><input id="sSvmW" type="range" min="0.5" max="5" step="0.1" value="1.0"></div></div>' +
       '<div class="sim-svg-wrap" id="gHard"></div><div class="sim-stats" id="stHard"></div><div class="sim-insight" id="inHard"></div>';
     const sw = el.querySelector("#sSvmW");
     function draw() {
@@ -1320,8 +1353,8 @@ const SIMULATORS = {
         '<line x1="' + (cx + scale) + '" y1="20" x2="' + (cx + scale) + '" y2="130" stroke="#16a34a" stroke-dasharray="5 4" stroke-width="2.5"/>' +
         '<line x1="' + (cx + scale) + '" y1="75" x2="' + Math.min(cx + scale, px) + '" y2="75" stroke="#dc2626" stroke-width="4"/>' +
         '<circle cx="' + px + '" cy="75" r="9" fill="#16a34a" stroke="#1e293b" stroke-width="2.5"/>' +
-        '<text x="' + cx + '" y="148" text-anchor="middle" font-size="11" font-weight="700" fill="var(--link)">Mặt giữa (yf=0, ξ=1)</text>' +
-        '<text x="' + (cx + scale) + '" y="148" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ok)">Vỉa hè lớp đúng (yf=1, ξ=0)</text></svg>';
+        '<g font-size="14" fill="currentColor"><text x="230" y="150" text-anchor="end">Biên quyết định · yf = 0</text>' +
+        '<text x="345" y="150" text-anchor="middle">Mặt đỡ · yf = 1</text></g></svg>';
       el.querySelector("#stSoft").innerHTML = statCards([
         ["Biến bù ξ = max(0, 1−yf)", xi.toFixed(2)],
         ["Tiền phạt C·ξ", (C * xi).toFixed(1)],
@@ -1329,10 +1362,11 @@ const SIMULATORS = {
       ]);
       el.querySelector("#inSoft").textContent =
         xi === 0
-          ? "ξ = 0: Điểm nằm an toàn từ vỉa hè trở ra ngoài, hoàn toàn không tốn đồng tiền phạt nào!"
+          ? "Điểm đạt hoặc vượt mức yf = 1. Không cần bù thêm nên chi phí phạt bằng 0."
           : xi < 1
-            ? "0 < ξ < 1 (LƯU Ý BẪY THI!): Điểm đã bước lấn vào trong dải lề vàng nên bị phạt ξ = " + xi.toFixed(1) + ", NHƯNG vẫn nằm bên phải tim đường nên vẫn được phân loại ĐÚNG lớp!"
-            : "ξ ≥ 1: Điểm đã vượt qua cả tim đường sang lãnh thổ đối phương — vừa bị phân loại SAI vừa chịu phạt nặng C·ξ = " + (C * xi).toFixed(1) + ".";
+            ? "Đúng phía vì yf dương. Đoạn ngang đến vạch 1 dài " + xi.toFixed(1) + " theo thang điểm yf. Đó là phần thiếu dù phân loại đúng."
+            : xi === 1 ? "yf = 0 nằm đúng trên đường quyết định. Nhãn tùy quy ước xử lý hòa. Vẫn thiếu 1 để đạt lề, chi phí phạt bằng C."
+            : "yf âm nên điểm nằm sai phía. Phải đi qua vạch 0 rồi thêm 1 để đạt lề. Chi phí phạt C·ξ = " + (C * xi).toFixed(1) + ".";
     }
     sf.oninput = sc.oninput = draw;
     draw();
@@ -1428,7 +1462,7 @@ const SIMULATORS = {
         ],
       },
       {
-        name: "Slide 6.1 tr.23–26 (WCSS → 46/3)",
+        name: "Slide 6.1 tr. 21–24 (WCSS → 46/3)",
         pts: [
           [1, 4, "x₁"],
           [1, 6, "x₂"],
@@ -1570,11 +1604,11 @@ const SIMULATORS = {
         ["WCSS chuẩn", wcss.toFixed(3)],
       ]);
       el.querySelector("#inKm").textContent =
-        "Khớp 100% bài tập gốc: ban đầu WCSS ở tâm khởi tạo là " +
-        (si === 0 ? "25,000" : "21,000") +
-        "; ngay khi bấm dời tâm về trung bình cụm, WCSS hạ xuống đúng " +
-        (si === 0 ? "40/3 ≈ 13,333" : "46/3 ≈ 15,333") +
-        " và phân hoạch dừng ổn định!";
+        "Trục ngang x, trục dọc y. Mỗi ô vuông là một tâm. Đo theo số ghi cạnh điểm vì thang hai trục khác nhau. " +
+        "Cụm 1 gồm " + pts.filter((_,i)=>assign[i]===0).map(p=>p[2]).join(", ") +
+        ". Cụm 2 gồm " + pts.filter((_,i)=>assign[i]===1).map(p=>p[2]).join(", ") +
+        ". Cộng bình phương khoảng cách tới tâm đang gán được " + wcss.toFixed(3) +
+        ". Nếu gán lại không đổi sau khi dời tâm, có thể dừng.";
     }
     resetKm(0);
   },
@@ -1585,20 +1619,20 @@ const SIMULATORS = {
       '<div class="sim-svg-wrap" id="gHoi"></div><div class="sim-stats" id="stHoi"></div><div class="sim-insight" id="inHoi"></div>';
     const sd = el.querySelector("#sKmD");
     function draw() {
-      const d = Number(sd.value), pA = 1 / (1 + d * d), pB = (d * d) / (1 + d * d);
+      const d = Number(sd.value), bx=70+Math.sqrt((65*d)**2-60**2), pA = 1 / (1 + d * d), pB = (d * d) / (1 + d * d);
       el.querySelector("#vKmD").textContent = "D(B) = " + d;
       el.querySelector("#gHoi").innerHTML =
         '<svg viewBox="0 0 520 155" role="img" aria-label="Xác suất chọn tâm mới theo bình phương khoảng cách K-means++">' +
         '<circle cx="70" cy="52" r="9" fill="#f59e0b" stroke="#1e293b" stroke-width="2"/><text x="70" y="28" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">Tâm 1 đã có</text>' +
         '<line x1="79" y1="52" x2="130" y2="52" stroke="#94a3b8" stroke-dasharray="4 3"/><circle cx="135" cy="52" r="7" fill="#2563eb"/><text x="135" y="78" text-anchor="middle" font-size="12" fill="currentColor">A (cách 1)</text>' +
-        '<line x1="70" y1="61" x2="' + (70 + d * 62) + '" y2="112" stroke="#16a34a" stroke-dasharray="4 3"/><circle cx="' + (70 + d * 62) + '" cy="112" r="8" fill="#16a34a"/><text x="' + (70 + d * 62) + '" y="138" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ok)">B (cách ' + d + ")</text></svg>";
+        '<line x1="70" y1="52" x2="' + bx + '" y2="112" stroke="#16a34a" stroke-dasharray="4 3"/><circle cx="' + bx + '" cy="112" r="8" fill="#16a34a"/><text x="' + bx + '" y="138" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ok)">B (cách ' + d + ")</text></svg>";
       el.querySelector("#stHoi").innerHTML = statCards([
         ["Bình phương D(A)² : D(B)²", "1 : " + d * d],
         ["Xác suất chọn A", (pA * 100).toFixed(1) + "%"],
         ["Xác suất chọn B (ở xa)", (pB * 100).toFixed(1) + "%"],
       ]);
       el.querySelector("#inHoi").textContent =
-        "K-means++ bốc thăm tâm mới theo tỷ lệ D(x)²: điểm B xa gấp " + d + " lần điểm A nên có cơ hội trúng làm tâm mới cao gấp " + d * d + " lần (" + (pB * 100).toFixed(1) + "%), tránh cảnh 2 tâm chụm một góc!";
+        "K-means++ bốc thăm tâm mới theo tỷ lệ D(x)²: điểm B xa gấp " + d + " lần điểm A nên có cơ hội trúng làm tâm mới cao gấp " + d * d + " lần (" + (pB * 100).toFixed(1) + "%), giảm khả năng chọn các tâm quá gần nhau nhưng không loại bỏ hẳn khả năng đó.";
     }
     sd.oninput = draw;
     draw();
@@ -1608,7 +1642,7 @@ const SIMULATORS = {
     const pts = [[105, 95], [132, 88], [156, 102], [202, 100], [415, 95]];
     el.innerHTML =
       '<div class="sim-controls">' +
-      '<div class="sim-ctrl"><label for="sEps">Bán kính quét ε <b id="vEps">48</b></label><input id="sEps" type="range" min="25" max="75" step="5" value="48"></div>' +
+      '<div class="sim-ctrl"><label for="sEps">Bán kính quét ε <b id="vEps">50</b></label><input id="sEps" type="range" min="25" max="75" step="5" value="50"></div>' +
       '<div class="sim-ctrl"><label for="sMinP">Ngưỡng đông tối thiểu minPts <b id="vMinP">3</b></label><input id="sMinP" type="range" min="2" max="4" step="1" value="3"></div>' +
       '</div><div class="sim-svg-wrap" id="gDb"></div><div class="sim-stats" id="stDb"></div><div class="sim-insight" id="inDb"></div>';
     const se = el.querySelector("#sEps"), sm = el.querySelector("#sMinP");
@@ -1626,10 +1660,10 @@ const SIMULATORS = {
       const svgPts = pts.map(([x, y], i) => {
         const r = roles[i];
         const col = r === "core" ? "#16a34a" : r === "border" ? "#f59e0b" : "#64748b";
-        return '<circle cx="' + x + '" cy="' + y + '" r="' + eps + '" fill="none" stroke="' + col + '" stroke-opacity="0.28" stroke-dasharray="4 3"/>' +
+        return '<circle cx="' + x + '" cy="' + y + '" r="' + eps + '" fill="none" stroke="' + col + '" stroke-width="2" stroke-dasharray="5 3"/>' +
           '<circle cx="' + x + '" cy="' + y + '" r="8" fill="' + col + '"/>' +
           '<text x="' + x + '" y="' + (y - 13) + '" text-anchor="middle" font-size="11" font-weight="700" fill="currentColor">' +
-          (r === "core" ? "Lõi" : r === "border" ? "Biên" : "Nhiễu") + "</text>";
+          String.fromCharCode(65+i) + "</text>";
       }).join("");
       el.querySelector("#gDb").innerHTML = '<svg viewBox="0 0 520 185" role="img" aria-label="Phân loại điểm lõi, điểm biên và nhiễu trong DBSCAN">' + svgPts + "</svg>";
       el.querySelector("#stDb").innerHTML = statCards([
@@ -1638,7 +1672,10 @@ const SIMULATORS = {
         ["Số điểm Nhiễu (Noise)", String(roles.filter((r) => r === "noise").length)],
       ]);
       el.querySelector("#inDb").textContent =
-        "Đếm cả chính mình trong vòng tròn bán kính ε: đủ minPts thì thành Lõi (xanh lá, được lan tiếp); thiếu minPts nhưng chạm Lõi thì thành Biên (vàng); trơ trọi xa tít bên phải thì bị tách riêng thành Nhiễu (xám)!";
+        "Đếm cả tâm trong mỗi vòng nét đứt. Từ trái sang phải, " +
+        deg.map((n,i)=>String.fromCharCode(65+i)+" có "+n+" điểm ("+
+          ({core:"lõi",border:"biên",noise:"nhiễu"})[roles[i]]+")").join(", ")+
+        ". Đủ "+mp+" điểm là lõi. Nếu thiếu, hãy xem tâm có nằm trong bán kính ε của một lõi nào không. Có thì là biên, còn lại là nhiễu.";
     }
     se.oninput = sm.oninput = draw;
     draw();
@@ -1660,7 +1697,9 @@ const SIMULATORS = {
       const c = Number(sc.value);
       el.querySelector("#vCov").textContent = (c >= 0 ? "+" : "") + c.toFixed(1);
       const mx = centered ? 0 : 2.2, my = centered ? 0 : 1.8;
-      const raw = [[-1.4, -1.4 * c - 0.2], [-0.7, -0.7 * c + 0.2], [0.7, 0.7 * c - 0.2], [1.4, 1.4 * c + 0.2]];
+      const raw = [[-1.4, -1.4 * c - 0.2], [-0.7, -0.7 * c + 0.2], [0.7, 0.7 * c + 0.2], [1.4, 1.4 * c - 0.2]];
+      const variance=raw.reduce((total,[x])=>total+x*x,0)/raw.length;
+      const covariance=raw.reduce((total,[x,y])=>total+x*y,0)/raw.length;
       const cx = 240, cy = 120, k = 30;
       const dots = raw.map(([x, y]) => '<circle cx="' + (cx + (x + mx) * k) + '" cy="' + (cy - (y + my) * k) + '" r="6.5" fill="#2563eb"/>').join("");
       el.querySelector("#gPca1").innerHTML =
@@ -1670,17 +1709,17 @@ const SIMULATORS = {
         '<text x="' + (cx + mx * k + 10) + '" y="' + (cy - my * k + 4) + '" font-size="12" font-weight="700" fill="var(--bad)">Tâm μ</text></svg>';
       el.querySelector("#stPca1").innerHTML = statCards([
         ["Tâm hiện tại", centered ? "(0, 0) — Đã định tâm" : "(2.2, 1.8) — Lệch gốc"],
-        ["Phương sai S₁₁", "1,225"],
-        ["Hiệp phương sai S₁₂", (1.225 * c).toFixed(3)],
+        ["Phương sai S₁₁", variance.toFixed(3)],
+        ["Hiệp phương sai S₁₂", covariance.toFixed(3)],
       ]);
       el.querySelector("#inPca1").textContent =
         !centered
           ? "Bấm nút Định tâm ở trên để trừ vector trung bình μ khỏi mọi điểm — đưa chấm đỏ μ về đúng giao điểm trục tọa độ (0,0) trước khi tính S = X̂X̂ᵀ/N!"
           : c > 0
-            ? "S₁₂ > 0: Hai đặc trưng đồng biến thuận (x₁ tăng thì x₂ cũng tăng, đám điểm nghiêng chéo lên)."
+            ? "S₁₂ > 0: Hai đặc trưng đồng biến thuận (khi x₁ tăng, x₂ có xu hướng tăng)."
             : c < 0
-              ? "S₁₂ < 0: Hai đặc trưng nghịch biến (x₁ tăng thì x₂ giảm)."
-              : "S₁₂ = 0: Hai chiều không có tương quan tuyến tính.";
+              ? "S₁₂ < 0: Hai đặc trưng nghịch biến (khi x₁ tăng, x₂ có xu hướng giảm)."
+              : "S₁₂ = 0 vì bốn tích 0,28 − 0,14 + 0,14 − 0,28 triệt tiêu. Không có tương quan tuyến tính vẫn có thể có quan hệ khác.";
     }
     sc.oninput = draw;
     draw();
@@ -1711,7 +1750,7 @@ const SIMULATORS = {
       el.querySelector("#inPca2").textContent =
         rK >= 0.8
           ? "Với K = " + K + ", bạn đã giữ được " + (rK * 100).toFixed(2) + "% (≥ 80%) lượng biến thiên của cả bảng dữ liệu dù bỏ bớt " + (4 - K) + " chiều nhỏ!"
-          : "Với K = 1, trục đầu giữ 9/16 = 56,25% phương sai. Kéo lên K = 2 để vượt mốc mục tiêu 80% đúng như ví dụ trong slide.";
+          : "Với K = 1, trục đầu giữ 9/16 = 56,25% phương sai. Kéo lên K = 2 để vượt mốc mục tiêu 80% trong ví dụ tự đặt này.";
     }
     sk.oninput = draw;
     draw();
@@ -1734,11 +1773,12 @@ const SIMULATORS = {
         errSq += ((x - rx) ** 2 + (y - ry) ** 2) / 4;
         items +=
           '<line x1="' + (cx + x * k) + '" y1="' + (cy - y * k) + '" x2="' + (cx + rx * k) + '" y2="' + (cy - ry * k) + '" stroke="#dc2626" stroke-width="2" stroke-dasharray="3 3"/>' +
-          '<circle cx="' + (cx + x * k) + '" cy="' + (cy - y * k) + '" r="6" fill="#2563eb"/>' +
-          '<circle cx="' + (cx + rx * k) + '" cy="' + (cy - ry * k) + '" r="5" fill="#16a34a"/>';
+          `<path d="M-5 -5L5 5M5 -5L-5 5" transform="translate(${cx+x*k} ${cy-y*k})" stroke="var(--link)" stroke-width="3"/>`+
+          '<circle cx="' + (cx + rx * k) + '" cy="' + (cy - ry * k) + '" r="5" fill="none" stroke="var(--ok)" stroke-width="2"/>';
       }
       el.querySelector("#gPca3").innerHTML =
         '<svg viewBox="0 0 520 200" role="img" aria-label="Chiếu vuông góc và sai số tái tạo PCA">' +
+        '<path d="M110 100H410 M260 10V190" stroke="currentColor" opacity=".4"/><g fill="currentColor" font-size="14"><text x="414" y="103">x₁</text><text x="270" y="16">x₂</text><text x="20" y="28">× Mẫu gốc</text><text x="20" y="49">○ Hình chiếu</text></g>'+
         '<line x1="' + (cx - 3.3 * c * k) + '" y1="' + (cy + 3.3 * s * k) + '" x2="' + (cx + 3.3 * c * k) + '" y2="' + (cy - 3.3 * s * k) + '" stroke="#16a34a" stroke-width="3"/>' +
         items + "</svg>";
       el.querySelector("#stPca3").innerHTML = statCards([
@@ -1747,14 +1787,14 @@ const SIMULATORS = {
         ["Tổng (Luôn bảo toàn!)", (varProj + errSq).toFixed(3)],
       ]);
       el.querySelector("#inPca3").textContent =
-        "Nhìn ô thứ 3: Phương sai giữ được (chấm xanh lá) + Sai số tái tạo vuông góc (đoạn đứt đỏ) LUÔN CỘNG LẠI KHÔNG ĐỔI theo định lý Pythagore! Vì thế cực đại phương sai chiếu cũng chính là cực tiểu sai số tái tạo.";
+        "Nhìn dấu × và chân đường vuông góc ○. Bình phương độ dài từ gốc tới ○ cộng bình phương đoạn đứt từ ○ tới × bằng bình phương độ dài từ gốc tới ×. Lấy trung bình bốn đẳng thức. Vì tổng không đổi, hướng giữ phương sai lớn nhất cũng cho lỗi tái tạo nhỏ nhất.";
     }
     sa.oninput = draw;
     draw();
   },
 
   bootstrap(el) {
-    let bag = [1, 3, 3, 6, 7, 7, 8, 10];
+    let bag = [1, 3, 3, 6, 7, 7, 8, 4];
     el.innerHTML =
       '<div class="sim-btns"><button type="button" class="primary" id="bDrawBoot">Rút ngẫu nhiên 1 túi Bootstrap mới (n = 8 lượt có hoàn lại)</button></div>' +
       '<div class="sim-svg-wrap" id="gBoot"></div><div class="sim-stats" id="stBoot"></div><div class="sim-insight" id="inBoot"></div>';
@@ -1778,14 +1818,16 @@ const SIMULATORS = {
       el.querySelector("#gBoot").innerHTML =
         '<svg viewBox="0 0 520 170" role="img" aria-label="Tập gốc và túi mẫu bootstrap rút có hoàn lại">' +
         '<text x="25" y="19" font-size="12" font-weight="700" fill="currentColor">8 mẫu gốc (Màu vàng = Bị bỏ lại ngoài túi OOB):</text>' + orig +
-        '<text x="25" y="102" font-size="12" font-weight="700" fill="currentColor">Túi Bootstrap rút đủ 8 lượt (Có mẫu trùng lặp):</text>' + drawn + "</svg>";
+        '<text x="25" y="102" font-size="12" font-weight="700" fill="currentColor">Túi bootstrap sau 8 lượt rút có hoàn lại</text>' + drawn + "</svg>";
       el.querySelector("#stBoot").innerHTML = statCards([
         ["Kích thước túi rút", "8 lượt (bằng n)"],
         ["Số mẫu gốc phân biệt", uniq.size + " / 8 (" + ((uniq.size / 8) * 100).toFixed(1) + "%)"],
         ["Ngoài túi (Out-of-Bag)", oob.length ? oob.map((v) => "#" + v).join(", ") : "Không có"],
       ]);
       el.querySelector("#inBoot").textContent =
-        "Vì rút xong lại bỏ trả viên bi vào hộp nên túi dưới vẫn đủ 8 ô nhưng có số bị lặp 2–3 lần, để lại trung bình khoảng 36,8% (khi n lớn) các ô vàng ở trên chưa hề được chạm tới (Out-of-Bag)!";
+        "Từ trái sang phải đã rút các số " + bag.join(", ") + ". " +
+        (oob.length ? "Có " + oob.length + " lượt lặp lại số đã gặp nên cũng có " + oob.length + " mẫu vắng mặt." : "Lượt này tình cờ gặp đủ cả 8 mẫu.") +
+        " Mỗi lần rút, xác suất bỏ qua mẫu số 1 là 7/8. Tám lần độc lập cho (7/8)⁸ ≈ 34,36%. Khi n lớn, (1 − 1/n)ⁿ tiến tới 36,79%.";
     }
     draw();
   },
@@ -1981,7 +2023,7 @@ const SIMULATORS = {
 
   "nham-lan"(el) {
     el.innerHTML =
-      '<div class="sim-btns"><button type="button" class="soft" id="bCmStd">Ví dụ chuẩn slide (TP=18, FP=6, FN=12, TN=64)</button><button type="button" class="primary" id="bCmTrap">Thử bẫy: Máy lười đoán toàn ÂM trên bệnh hiếm!</button></div>' +
+      '<div class="sim-btns"><button type="button" class="soft" id="bCmStd">Ví dụ minh họa (TP=18, FP=6, FN=12, TN=64)</button><button type="button" class="primary" id="bCmTrap">Thử bẫy: Máy lười đoán toàn ÂM trên bệnh hiếm!</button></div>' +
       '<div class="sim-controls">' +
       '<div class="sim-ctrl"><label for="sTP">TP (Bắt trúng Dương) <b id="vTP">18</b></label><input id="sTP" type="range" min="0" max="30" step="1" value="18"></div>' +
       '<div class="sim-ctrl"><label for="sFP">FP (Báo động giả) <b id="vFP">6</b></label><input id="sFP" type="range" min="0" max="30" step="1" value="6"></div>' +
@@ -2000,7 +2042,7 @@ const SIMULATORS = {
       const P = tp + fp > 0 ? ((tp / (tp + fp)) * 100).toFixed(1) + "%" : "0 / 0 (Chưa XĐ)";
       const R = tp + fn > 0 ? ((tp / (tp + fn)) * 100).toFixed(1) + "%" : "0 / 0";
       el.querySelector("#gCm").innerHTML =
-        '<div class="tablewrap"><table><thead><tr><th>Nhãn thật \\ Dự đoán</th><th>Đoán DƯƠNG (+)</th><th>Đoán ÂM (−)</th></tr></thead><tbody>' +
+        '<div class="tablewrap" tabindex="0" role="region" aria-label="Ma trận nhầm lẫn"><table><thead><tr><th>Nhãn thật \\ Dự đoán</th><th>Đoán DƯƠNG (+)</th><th>Đoán ÂM (−)</th></tr></thead><tbody>' +
         "<tr><td><b>Thật DƯƠNG (+)</b></td><td style='background:var(--okbg)'><b>TP = " + tp + "</b> (Bắt trúng)</td><td style='background:var(--badbg)'><b>FN = " + fn + "</b> (Bỏ sót!)</td></tr>" +
         "<tr><td><b>Thật ÂM (−)</b></td><td style='background:var(--warnbg)'><b>FP = " + fp + "</b> (Báo nhầm)</td><td><b>TN = " + TN + "</b> (Loại đúng)</td></tr></tbody></table></div>";
       el.querySelector("#stCm").innerHTML = statCards([
@@ -2009,7 +2051,7 @@ const SIMULATORS = {
         ["Recall TP/(TP+FN)", R],
       ]);
       el.querySelector("#inCm").textContent =
-        tp === 0 && fn > 0
+        tp === 0 && fp === 0 && fn > 0
           ? "NHÌN KỸ BẪY NÀY: Máy phán tất cả đều khỏe mạnh nên Accuracy đạt tới " + (acc * 100).toFixed(1) + "%! Nhưng Recall = 0% (bỏ lọt 100% người bệnh) và Precision là 0/0 không xác định!"
           : "Precision chia theo CỘT Dương (trong các lần báo động, đúng bao nhiêu?); Recall chia theo HÀNG Dương (trong các ca bệnh thật, tìm ra bao nhiêu?).";
     }
@@ -2020,7 +2062,7 @@ const SIMULATORS = {
   f1(el) {
     el.innerHTML =
       '<div class="sim-controls">' +
-      '<div class="sim-ctrl"><label for="sF1P">Precision P (%) <b id="vF1P">95%</b></label><input id="sF1P" type="range" min="2" max="100" step="2" value="95"></div>' +
+      '<div class="sim-ctrl"><label for="sF1P">Precision P (%) <b id="vF1P">95%</b></label><input id="sF1P" type="range" min="1" max="100" step="1" value="95"></div>' +
       '<div class="sim-ctrl"><label for="sF1R">Recall R (%) <b id="vF1R">10%</b></label><input id="sF1R" type="range" min="2" max="100" step="2" value="10"></div>' +
       '</div><div class="sim-svg-wrap" id="gF1"></div><div class="sim-stats" id="stF1"></div><div class="sim-insight" id="inF1"></div>';
     const sp = el.querySelector("#sF1P"), sr = el.querySelector("#sF1R");
@@ -2031,7 +2073,7 @@ const SIMULATORS = {
       el.querySelector("#vF1R").textContent = Math.round(R * 100) + "%";
       const bar = (y, lbl, v, col) =>
         '<text x="15" y="' + (y + 17) + '" font-size="12" font-weight="700" fill="currentColor">' + lbl + "</text>" +
-        '<rect x="175" y="' + y + '" width="' + Math.max(4, v * 265) + '" height="22" rx="5" fill="' + col + '"/>' +
+        '<rect x="175" y="' + y + '" width="' + v * 265 + '" height="22" rx="5" fill="' + col + '"/>' +
         '<text x="' + (183 + v * 265) + '" y="' + (y + 16) + '" font-size="12" font-weight="700" fill="currentColor">' + (v * 100).toFixed(1) + "%</text>";
       el.querySelector("#gF1").innerHTML =
         '<svg viewBox="0 0 520 155" role="img" aria-label="So sánh trung bình cộng và trung bình điều hòa F1">' +
@@ -2042,7 +2084,7 @@ const SIMULATORS = {
       el.querySelector("#stF1").innerHTML = statCards([
         ["Trung bình cộng (Dễ dãi)", (avg * 100).toFixed(1) + "%"],
         ["Điểm F1 = 2PR/(P+R)", (f1 * 100).toFixed(1) + "%"],
-        ["Chênh lệch bị phạt", ((f1 - avg) * 100).toFixed(1) + "%"],
+        ["Trung bình cộng trừ F1", ((avg - f1) * 100).toFixed(1) + " điểm %"],
       ]);
       el.querySelector("#inF1").textContent =
         Math.abs(P - R) > 0.45
@@ -2095,13 +2137,13 @@ const SIMULATORS = {
         name: "Variance cao (Quá khớp)",
         tr: (u) => 0.98 - 0.04 * u,
         va: (u) => 0.52 + 0.32 * Math.sqrt(u),
-        tip: "Khe hở Δ(n) giữa đường Train và Val còn rộng, đồng thời đường Val vẫn đang DỐC LÊN ở đầu phải → Thu thập thêm dữ liệu hoặc tăng phạt điều chuẩn sẽ rất hiệu quả!",
+        tip: "Khe hở Δ(n) giữa đường Train và Val còn rộng, đồng thời đường Val vẫn đang DỐC LÊN ở đầu phải → Nên thử thêm dữ liệu cùng phân bố hoặc tăng mức phạt rồi đo lại.",
       },
       {
         name: "Bias cao (Thiếu khớp)",
         tr: (u) => 0.66 - 0.04 * u,
         va: (u) => 0.56 + 0.05 * Math.sqrt(u),
-        tip: "Cả hai đường đều đi ngang sát nhau ở mức điểm thấp (~61%) → Mô hình quá đơn giản! Đổ tiền gom thêm dữ liệu lúc này hầu như không tăng điểm, phải tăng độ linh hoạt mô hình.",
+        tip: "Cả hai đường đều đi ngang sát nhau ở mức điểm thấp (~61%) → Có thể mô hình quá đơn giản hoặc đầu vào thiếu thông tin. Thử thay một yếu tố mỗi lần rồi so điểm xác thực.",
       },
     ];
     el.innerHTML =
@@ -2126,15 +2168,17 @@ const SIMULATORS = {
         '<svg viewBox="0 0 520 195" role="img" aria-label="Đường cong học theo cỡ tập huấn luyện n">' +
         '<line x1="60" y1="175" x2="475" y2="175" stroke="#94a3b8"/><line x1="60" y1="20" x2="60" y2="175" stroke="#94a3b8"/>' +
         '<path d="' + pTr + '" fill="none" stroke="#2563eb" stroke-width="3"/>' +
-        '<path d="' + pVa + '" fill="none" stroke="#16a34a" stroke-width="3"/>' +
+        '<path d="' + pVa + '" fill="none" stroke="#16a34a" stroke-width="3" stroke-dasharray="6 3"/>' +
         '<line x1="' + px(u) + '" y1="' + py(sTr) + '" x2="' + px(u) + '" y2="' + py(sVa) + '" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="4 3"/>' +
         '<circle cx="' + px(u) + '" cy="' + py(sTr) + '" r="5.5" fill="#2563eb"/><circle cx="' + px(u) + '" cy="' + py(sVa) + '" r="5.5" fill="#16a34a"/>' +
-        '<text x="72" y="32" font-size="12" font-weight="700" fill="var(--link)">— Điểm Train</text><text x="175" y="32" font-size="12" font-weight="700" fill="var(--ok)">— Điểm Validation</text></svg>';
+        '<g font-size="13" fill="currentColor"><text x="74" y="15">— Học</text><text x="176" y="15">- - Xác thực</text>' +
+        '<text x="16" y="36">100%</text><text x="20" y="114">70%</text><text x="20" y="177">45%</text>' +
+        '<text x="54" y="191">100</text><text x="238" y="191">Số mẫu</text><text x="455" y="191">1100</text></g></svg>';
       el.querySelector("#stLc").innerHTML = statCards([
         ["Tại hoành độ n", n + " mẫu"],
         ["score_train(n)", (sTr * 100).toFixed(1) + "%"],
         ["score_val(n)", (sVa * 100).toFixed(1) + "%"],
-        ["Khoảng cách Δ(n)", ((sTr - sVa) * 100).toFixed(1) + "%"],
+        ["Khoảng cách Δ(n)", ((sTr - sVa) * 100).toFixed(1) + " điểm %"],
       ]);
       el.querySelector("#inLc").textContent = r.tip;
     }
@@ -2143,21 +2187,8 @@ const SIMULATORS = {
   },
 };
 
-let explainReturn = null,
-  explainKeyHandler = null;
-
-function openExplainer(ch, id) {
-  const dialog = document.getElementById("explainDialog");
-  const bank = COURSE[ch]?.theory || [];
-  const sec = bank.find((v) => v.id === id) || bank[0];
-  if (!dialog || !sec) return;
-  const idx = bank.indexOf(sec);
-  const data = (window.EXPLAINERS || {})[sec.id];
-  if (!data) return;
-  explainReturn = document.activeElement;
-  let slide = 0;
-
-  function renderSlide(keepTabFocus) {
+function explainPage(sec, slide) {
+    const data = window.EXPLAINERS[sec.id];
     let body = "";
     if (slide === 0) {
       const storyHtml = (data.intuition.story || []).length
@@ -2322,13 +2353,13 @@ function openExplainer(ch, id) {
           "</div>"
         : "";
       body =
-        '<div class="vs-grid"><div class="vs-card is-do"><h5>' +
+        '<div class="vs-grid"><div class="vs-card is-do"><h4>' +
         svg("circle-check") +
-        "Hiểu đúng bản chất &amp; Khi nào dùng</h5><ul>" +
+        "Hiểu đúng bản chất &amp; Khi nào dùng</h4><ul>" +
         data.summary.dos.map((d) => "<li>" + rich(d) + "</li>").join("") +
-        '</ul></div><div class="vs-card is-dont"><h5>' +
+        '</ul></div><div class="vs-card is-dont"><h4>' +
         svg("triangle-alert") +
-        "Nhầm lẫn hay gặp &amp; Giới hạn</h5><ul>" +
+        "Nhầm lẫn hay gặp &amp; Giới hạn</h4><ul>" +
         data.summary.donts.map((d) => "<li>" + rich(d) + "</li>").join("") +
         "</ul></div></div>" +
         (data.summary.pitfalls ? renderVisualBlock(data.summary.pitfalls) : "") +
@@ -2340,113 +2371,5 @@ function openExplainer(ch, id) {
         qaHtml;
     }
 
-    dialog.innerHTML =
-      '<div class="ex-head"><div><div class="kicker">Chương ' +
-      ch +
-      " · Mục " +
-      ch +
-      "." +
-      (idx + 1) +
-      " · Slide giải thích chi tiết</div><h3>" +
-      esc(sec.title) +
-      '</h3></div><button type="button" class="icon" data-ex-close aria-label="Đóng slide">' +
-      svg("x") +
-      '</button></div><div class="ex-tabs" role="tablist" aria-label="Các trang slide giải thích">' +
-      SLIDE_TITLES.map(
-        (t, k) =>
-          '<button type="button" role="tab" class="ex-tab" aria-selected="' +
-          (k === slide) +
-          '" data-slide="' +
-          k +
-          '"><span class="ex-tab-num">' +
-          (k + 1) +
-          "</span>" +
-          esc(t) +
-          "</button>",
-      ).join("") +
-      '</div><div class="ex-stage">' +
-      body +
-      '</div><div class="ex-foot"><button type="button" class="soft" data-ex-prev ' +
-      (slide === 0 ? "disabled" : "") +
-      ">" +
-      svg("arrow-left") +
-      ' Slide trước</button><div class="ex-dots">Slide ' +
-      (slide + 1) +
-      " / " +
-      SLIDE_TITLES.length +
-      '</div><button type="button" class="primary" data-ex-next>' +
-      (slide === SLIDE_TITLES.length - 1
-        ? "Đóng &amp; Quay lại bài " + svg("check")
-        : "Slide tiếp " + svg("arrow-right")) +
-      "</button></div>";
-
-    dialog.querySelector("[data-ex-close]").onclick = closeDialog;
-    dialog.querySelectorAll("[data-slide]").forEach(
-      (b) =>
-        (b.onclick = () => {
-          slide = Number(b.dataset.slide);
-          renderSlide(true);
-        }),
-    );
-    dialog.querySelector("[data-ex-prev]").onclick = () => {
-      if (slide > 0) {
-        slide--;
-        renderSlide(false);
-      }
-    };
-    dialog.querySelector("[data-ex-next]").onclick = () => {
-      if (slide + 1 < SLIDE_TITLES.length) {
-        slide++;
-        renderSlide(false);
-      } else closeDialog();
-    };
-    if (slide === 2 && SIMULATORS[sec.id]) {
-      SIMULATORS[sec.id](dialog.querySelector("#simMount"));
-    }
-    const activeTab = dialog.querySelector('.ex-tab[aria-selected="true"]');
-    activeTab?.scrollIntoView({ block: "nearest", inline: "nearest" });
-    if (keepTabFocus) activeTab?.focus();
-    dialog.querySelector(".ex-stage").scrollTop = 0;
-  }
-
-  function closeDialog() {
-    if (explainKeyHandler) {
-      dialog.removeEventListener("keydown", explainKeyHandler);
-      explainKeyHandler = null;
-    }
-    dialog.close();
-    explainReturn?.focus();
-  }
-
-  explainKeyHandler = (e) => {
-    const onTab = document.activeElement?.classList?.contains("ex-tab");
-    if (e.key === "Escape") {
-      e.preventDefault();
-      closeDialog();
-    } else if (
-      e.key === "ArrowRight" &&
-      document.activeElement?.tagName !== "INPUT" &&
-      slide + 1 < SLIDE_TITLES.length
-    ) {
-      e.preventDefault();
-      slide++;
-      renderSlide(onTab);
-    } else if (
-      e.key === "ArrowLeft" &&
-      document.activeElement?.tagName !== "INPUT" &&
-      slide > 0
-    ) {
-      e.preventDefault();
-      slide--;
-      renderSlide(onTab);
-    }
-  };
-
-  dialog.onclick = (e) => {
-    if (e.target === dialog) closeDialog();
-  };
-  dialog.addEventListener("keydown", explainKeyHandler);
-  renderSlide();
-  if (!dialog.open) dialog.showModal();
-  dialog.querySelector("[data-ex-close]")?.focus();
+    return body;
 }

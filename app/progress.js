@@ -10,6 +10,10 @@ function freshState() {
     drafts: {},
     exams: {},
     history: {},
+    attempts: {},
+    flags: {},
+    confidence: {},
+    pool: {},
   };
 }
 let persistent = true;
@@ -36,7 +40,7 @@ function readState() {
     if (!["system", "light", "dark"].includes(base.theme))
       base.theme = "system";
     if (
-      !/^#\/chuong\/[1-8]\/(?:ly-thuyet|trac-nghiem|thuc-hanh)(?:\/[\w.-]+)?$/.test(
+      !/^#\/(?:chuong\/[1-8]\/(?:ly-thuyet|trac-nghiem|thuc-hanh)|trac-nghiem)(?:\/[\w.-]+){0,2}$/.test(
         base.last,
       )
     )
@@ -82,6 +86,10 @@ function tally(ch) {
   return { done: records.length, right: correctCount(records) };
 }
 function rememberResult(q, chapter, choice) {
+  const log = state.attempts[q.id] ||= [];
+  const previous = state.answers[q.id]?.choice;
+  if (!log.length && previous) log.push(previous);
+  log.push(choice);
   state.answers[q.id] = {
     chapter,
     choice,

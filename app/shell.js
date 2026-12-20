@@ -99,10 +99,12 @@ const groupLink = (c, active) =>
 function sidebar(ch) {
   return (
     '<a class="home-nav ' +
-    (!ch ? "active" : "") +
+    (!ch && !location.hash.startsWith("#/trac-nghiem") ? "active" : "") +
     '" href="#/">' +
     svg("layout-grid") +
-    'Tổng quan</a><div class="nav-label">Nội dung học phần</div>' +
+    'Tổng quan</a><a href="#/trac-nghiem" class="home-nav ' +
+    (location.hash.startsWith("#/trac-nghiem")?"active":"")+'">'+
+    svg("list-checks")+'Trắc nghiệm toàn môn</a><div class="nav-label">Nội dung học phần</div>' +
     CHAPTERS.map((c) => groupLink(c, c.id === ch)).join("") +
     '<div class="rail-foot">' +
     svg("book-marked") +
@@ -240,6 +242,7 @@ topBar.querySelector(".search-trigger").onclick = searchOpen;
 document.addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
     e.preventDefault();
+    if (document.querySelector(".quiz-dialog[open], #slideDialog[open]")) return;
     searchOpen();
   }
 });
@@ -277,7 +280,7 @@ function home() {
     '">' +
     (state.last ? "Tiếp tục học" : "Bắt đầu học") +
     svg("arrow-right") +
-    '</a><a href="#chuong-trinh" class="hero-secondary" id="browse">Xem chương trình ' +
+    '</a><a href="#/trac-nghiem" class="hero-secondary">Trắc nghiệm toàn môn</a><a href="#chuong-trinh" class="hero-secondary" id="browse">Xem chương trình ' +
     svg("chevron-down") +
     '</a></div></div><img src="assets/figures/surface.svg" alt="Mặt hàm mất mát theo hai trọng số với các đường đồng mức"></section>' +
     '<section id="chuong-trinh" class="overview"><div><div class="section-head"><div class="kicker">Lộ trình học tập</div><h2>Chương trình học</h2></div><div class="course-grid">' +
@@ -335,6 +338,12 @@ async function render(move = true) {
   }
   const isCourse = type === "chuong" && c && Object.hasOwn(tabs, part);
   rail.innerHTML = sidebar(isCourse ? ch : 0);
+  if (lookup.open) lookup.close();
+  document.querySelector("#slideDialog[open]")?.close();
+  if (restoreQuiz()) return;
+  if (type === "trac-nghiem" || part === "trac-nghiem" || !isCourse) studying=null;
+  try {
+    if (type === "trac-nghiem") return await allQuiz(n, token, move);
   if (!isCourse) {
     main.innerHTML = home();
     document.title = "Học máy · Giáo trình tương tác";
@@ -348,11 +357,11 @@ async function render(move = true) {
     }
     return;
   }
-  try {
     await Promise.all([
       loadPart(ch, tabs[part][1]),
+      loadStudy(ch),
       ...(part === "ly-thuyet"
-        ? [loadPart(ch, "quiz"), loadPart(ch, "slides")]
+        ? [loadPart(ch, "quiz"), loadPart(ch, "slides"), loadPart(ch,"practice")]
         : []),
     ]);
     if (token !== revision) return;
@@ -362,8 +371,9 @@ async function render(move = true) {
     document.title = c.title + " · " + tabs[part][0] + " · Học máy";
     state.last = location.hash;
     save();
-    main.innerHTML =
-      '<div class="crumb"><a href="#/">Tổng quan</a>' +
+    const chapterIntro = part === "trac-nghiem"
+      ? `<div class="quiz-chapter"><h1 tabindex="-1">Chương ${c.num} · ${esc(c.short)}</h1></div>`
+      : '<div class="crumb"><a href="#/">Tổng quan</a>' +
       svg("chevron-right") +
       "Chương " +
       c.num +
@@ -375,7 +385,8 @@ async function render(move = true) {
       esc(c.desc) +
       '</p><small id="chapterProgress">' +
       chapterProgress(ch) +
-      '</small></div><nav class="tabs" aria-label="Phân hệ">' +
+      '</small></div>';
+    main.innerHTML = chapterIntro + '<nav class="tabs" aria-label="Phân hệ">' +
       Object.entries(tabs)
         .map(
           ([p, v]) =>
@@ -397,9 +408,11 @@ async function render(move = true) {
           : practicePanel(ch, items, id));
     if (part === "trac-nghiem") wireQuiz(ch, items);
     else wireLessons(ch, selected.id);
+    if (move && part === "trac-nghiem") return focusQuestion(id);
     if (move) {
       main.querySelector("h1").focus({ preventScroll: true });
       window.scrollTo(0, 0);
+      if (part === "ly-thuyet") studyPosition(location.hash.split("/")[5]);
       if (part === "thuc-hanh" && id)
         document.getElementById("practice-" + id)?.scrollIntoView();
     }

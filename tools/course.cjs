@@ -3,10 +3,14 @@ const path = require("node:path");
 const vm = require("node:vm");
 const root = path.resolve(__dirname, "..");
 const read = (name) => fs.readFileSync(path.join(root, name), "utf8");
-const parts = ["theory", "quiz", "practice", "slides"];
+const parts = ["theory", "quiz", "practice", "slides", "guide"];
 function loadCourse() {
   const context = vm.createContext({});
   vm.runInContext(read("content/catalog.js"), context);
+  for(const file of ["content/terms.js", "app/explain-14.js", "app/explain-58.js"]){
+    context.window ||= {};
+    vm.runInContext(read(file),context);
+  }
   for (let ch = 1; ch <= 8; ch++) {
     for (const part of parts) {
       const file =
@@ -20,12 +24,12 @@ function loadCourse() {
   }
   return JSON.parse(
     vm.runInContext(
-      "JSON.stringify({chapters:CHAPTERS,bank:COURSE,sources:SOURCES})",
+      "JSON.stringify({chapters:CHAPTERS,bank:COURSE,sources:SOURCES,terms:TERMS,ex:window.EXPLAINERS})",
       context,
     ),
   );
 }
-function searchSource({ chapters, bank }) {
+function searchSource({ chapters, bank, terms, ex }) {
   const index = [];
   for (const c of chapters) {
     const b = bank[c.id];
@@ -37,6 +41,13 @@ function searchSource({ chapters, bank }) {
         s.title,
         [
           ...s.body,
+          ...Object.values(terms).filter(t=>t[4]===s.id).map(t=>t[0].replaceAll("|"," ")),
+          ...bank[c.id].guide.lessons[s.id].slice(0,4),
+          ...b.guide.viva[s.id],
+          // Index concept names, never option analyses, keys or variant solutions.
+          ...b.quiz.filter(q=>q.topic===s.id).map(q=>b.guide.checks[q.id]?.[0]||""),
+          ...ex[s.id].anatomy.flatMap(a=>[a.sym,a.name]),
+          ex[s.id].intuition.headline,
           s.example,
           s.formula,
           s.recall,
@@ -60,7 +71,7 @@ function searchSource({ chapters, bank }) {
         "thuc-hanh",
         p.id,
         p.label + " · " + p.title,
-        p.prompt,
+        [p.prompt,b.guide.python[p.id]].join(" "),
       ]);
   }
   return "const SEARCH_INDEX = " + JSON.stringify(index) + ";\n";

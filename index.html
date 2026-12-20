@@ -8,14 +8,16 @@
     <link rel="stylesheet" href="assets/fonts/fonts.css" />
     <link rel="stylesheet" href="vendor/katex/katex.min.css" />
     <link rel="stylesheet" href="assets/css/course.css" />
+    <link rel="stylesheet" href="assets/css/study.css" />
+    <link rel="stylesheet" href="assets/css/quiz.css" />
     <script defer src="vendor/katex/katex.min.js"></script>
     <script defer src="app/icons.js"></script>
     <script defer src="content/catalog.js"></script>
     <script defer src="app/progress.js"></script>
-    <script defer src="app/explain-14.js"></script>
-    <script defer src="app/explain-58.js"></script>
-    <script defer src="app/explainer.js"></script>
+    <script defer src="app/study.js"></script>
+    <script defer src="app/collection.js"></script>
     <script defer src="app/lesson.js"></script>
+    <script defer src="app/feedback.js"></script>
     <script defer src="app/quiz.js"></script>
     <script defer src="app/shell.js"></script>
   </head>
@@ -28,7 +30,8 @@
     </div>
     <dialog id="searchDialog" aria-label="Tìm trong giáo trình"></dialog>
     <dialog id="navDialog" aria-label="Danh mục chương"></dialog>
-    <dialog id="explainDialog" class="explain-dialog" aria-label="Slide giải thích chi tiết"></dialog>
+    <dialog id="lookup" aria-label="Tra cứu tại chỗ"></dialog>
+    <dialog id="slideDialog" aria-labelledby="slideTitle"></dialog>
     <div id="notice" role="status" aria-live="polite"></div>
     <noscript
       >Hãy bật JavaScript để mở giáo trình và làm bài trắc nghiệm.</noscript

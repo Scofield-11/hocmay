@@ -401,7 +401,7 @@ Object.assign(window.EXPLAINERS, {
       { sym: "\\Delta_{\\rm gen}", role: "Độ hở học vẹt", color: "red", name: "Khoảng cách tổng quát hóa", desc: "$\\Delta_{\\rm gen}$ phình to cảnh báo mô hình đang nhớ máy móc tập train mà không khái quát được sang mẫu mới." },
     ],
     simTitle: "Kéo bậc đa thức xem đường cong chuyển từ Cứng nhắc sang Học vẹt",
-    simPrompt: "Di chuyển thanh trượt qua 3 nấc Bậc 1 → Bậc 2 → Bậc 9: quan sát đường màu xanh dương uốn theo các chấm xanh lá (Train) và xem lỗi đối với các vòng tròn đỏ (Validation mới) biến đổi ra sao.",
+    simPrompt: "Dữ liệu mô phỏng riêng gồm năm mẫu học và bốn mẫu xác thực. Hãy đoán xem khi tăng bậc từ 1 lên 2 rồi 4, lỗi trên vòng rỗng có giảm cùng lỗi trên chấm đặc không.",
     walkthrough: {
       title: "Đọc bảng lỗi để bắt đúng bệnh trong đề trắc nghiệm",
       setup: "Ba mô hình cùng dự báo một bài toán với đơn vị lỗi MSE: A có $(E_{\\text{train}}=24, E_{\\text{val}}=26)$; B có $(4, 5)$; C có $(0,1; 30)$.",
@@ -506,7 +506,7 @@ Object.assign(window.EXPLAINERS, {
       { sym: "\\sum_j w_j^2", role: "Chuẩn L2² (Ridge)", color: "red", name: "Tổng bình phương các trọng số", desc: "Phạt rất gắt trọng số quá lớn nhưng khi $w_j$ đã nhỏ sát $0$ thì lực kéo ($2w_j$) nhẹ dần nên giữ hệ số khác $0$. Lưu ý: **thường miễn phạt hệ số chặn $b$**!" },
     ],
     simTitle: "Tại sao Hình thoi LASSO lại cho nghiệm bằng 0 còn Hình tròn Ridge thì không?",
-    simPrompt: "Chuyển qua lại giữa nút LASSO (Hình thoi) và Ridge (Hình tròn) rồi kéo mức phạt λ: quan sát chỗ vòng elip đỏ chạm vào miền phạt để thấy đỉnh nhọn trên trục ép w₁ = 0 thế nào!",
+    simPrompt: "Thử λ bằng 0,6 rồi 0,8 ở cả hai cách phạt. Trước khi đổi, hãy đoán khi nào chấm vàng chạm trục dọc. Mô phỏng dùng cùng một hàm lỗi gốc cho cả hai cách.",
     walkthrough: {
       title: "Chọn Epoch tối ưu với Early Stopping và So mức phạt",
       setup: "Bạn huấn luyện mạng qua 5 epoch, ghi nhận lỗi Validation lần lượt là: Epoch 1: $8,0$ → Epoch 2: $5,0$ → Epoch 3: $3,0$ → Epoch 4: $3,4$ → Epoch 5: $4,0$ (trong khi lỗi Train vẫn giảm đều từ $7,5$ xuống $0,8$).",

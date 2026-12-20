@@ -18,7 +18,9 @@ Trong mỗi chương, sinh viên học cách một mô hình hoạt động, t�
 
 Trang tổng quan đặt “Tiếp tục học” ở đầu nếu có vị trí đã lưu. Lần đầu, hành động chính là “Học chương 1”. Danh sách chương hiển thị tên chủ đề và tiến độ thực. Trang chương mở ở một tiêu đề H1, tiếp đến ba liên kết phân hệ rồi đến bài đang học. Nút Quay lại của trình duyệt đưa người học về tiểu mục hoặc kết quả tìm kiếm trước đó.
 
-Trong trang trắc nghiệm, bộ chọn chế độ đứng trước danh sách câu. Khi ít chỗ, ba liên kết phân hệ tự xuống dòng. Chỉ bảng rộng, mã Python và phương trình dài được cuộn ngang trong khung có tên. Chừa khoảng cuộn tới tiêu đề khi thanh đầu bám màn hình. Thang khoảng cách dùng 4, 8, 12, 16, 24, 32 và 48 px. Thẻ nội dung có viền mảnh và góc 8 px. Dùng khoảng trắng và tiêu đề phụ để phân đoạn bài đọc.
+Trang trắc nghiệm dùng một cột. Khi thi, thu danh mục chương vào trình đơn. Đặt nút mở danh sách câu, mã bài có liên kết tài liệu, nút đánh dấu và tiến độ ngay trước đề. Tách “Nộp bài” khỏi “Câu tiếp”. Bộ lọc và danh sách câu chỉ mở theo yêu cầu. Khi đọc lời giải dài, giữ thanh chuyển câu ở cạnh dưới nếu màn hình đủ cao.
+
+Khi ít chỗ, ba liên kết phân hệ tự xuống dòng. Chỉ bảng rộng, mã Python và phương trình dài được cuộn ngang trong khung có tên. Chừa khoảng cuộn tới tiêu đề khi thanh đầu bám màn hình. Thang khoảng cách dùng 4, 8, 12, 16, 24, 32 và 48 px. Thẻ nội dung có viền mảnh và góc 8 px. Dùng khoảng trắng và tiêu đề phụ để phân đoạn bài đọc.
 
 ## Màu và độ tương phản
 
@@ -60,8 +62,13 @@ Biểu tượng dùng một bộ SVG Lucide, viewBox 24×24, nét 2 px, cỡ hi�
 | Hộp trực giác | Một câu hỏi cụ thể, hình có nhãn và lời giải thích. Với PCA, cho đổi hướng chiếu, quan sát độ trải của hình chiếu và đọc giá trị phương sai. Có điều khiển bằng bàn phím |
 | Bảng so sánh | Cột đầu là tiêu chí. Với LASSO/Ridge, đối chiếu miền ràng buộc, hệ số về 0 và lựa chọn đặc trưng. Có tiêu đề bảng, tiêu đề hàng/cột |
 | Ghi chú nguồn | Nhãn nhỏ như [BT 5.14], số trang PDF, liên kết “Xem đề gốc”. Nhãn “Mở rộng” hoặc “Tự biên soạn” cho biết xuất xứ. Đính chính hiển thị cả cách ghi của sách và lập luận toán học |
-| Thẻ trắc nghiệm | Đề và lựa chọn dùng fieldset, legend, radio có nhãn. Chọn bằng phím mũi tên. “Kiểm tra” xác nhận trong chế độ từng câu. Chế độ cả chương cho đổi lựa chọn tới khi nộp. Sau khi chấm, nêu lựa chọn, đáp án được chấp nhận, phép tính và lý do của từng phương án |
-| Tổng kết và làm lại | Hiện số đúng, sai, bỏ trống và mẫu số dùng để tính điểm. “Luyện lại câu sai” tạo lượt mới. Khi đang luyện lại, giữ nguyên danh sách của lượt đó để câu không biến mất giữa lúc đọc lời giải |
+| Slide gốc | Năm phần giảng chi tiết nằm trong bài. Nút “Mở slide gốc” dưới tên mục mở đúng các trang nguồn, lời dẫn, liên kết PDF và nút phóng to. Chỉ hiện điều khiển chuyển trang khi có nhiều trang. Esc đóng hộp và trả tiêu điểm về nút mở. Mục theo sách bài tập dẫn đến trang sách |
+| Thẻ trắc nghiệm | Đề và lựa chọn dùng fieldset, legend, radio có nhãn. Khi học từng câu, phím mũi tên chỉ chuyển tiêu điểm. Chọn bằng chuột, chạm, Enter hoặc Space để chấm ngay. Thi theo lượt cho đổi lựa chọn tới khi xác nhận nộp. Danh sách câu chỉ cho biết đúng sai khi đã chấm. |
+| Lời giải ngay dưới câu | Sau kết quả, ghi rõ vì sao loại lựa chọn đã chọn sai và vì sao chấp nhận đáp án của đề. Giữ nguyên văn các phương án này để đọc liền mạch trên màn hình hẹp. Câu đúng và câu bỏ trống bắt đầu từ đáp án được chấp nhận. Với đề yêu cầu tìm phát biểu sai, ghi riêng tính đúng sai của phát biểu và kết quả lựa chọn. |
+| Kiểm chứng và so sánh | Mở sẵn phép kiểm chứng, đối chiếu các phương án và câu đổi dữ kiện. Chỉ đặt hình hay bảng trực tiếp phục vụ câu hỏi trong phần kiểm chứng. Nút “So sánh đáp án” mở phần đối chiếu và chuyển tiêu điểm tới tiêu đề. Xếp phương án đã chọn trước, tiếp theo là đáp án được chấp nhận, rồi đến các phương án còn lại. Dùng nhãn chữ cùng màu và đường viền. |
+| Tự luyện và đọc thêm | Giữ kín lời giải câu đổi dữ kiện cho đến khi người học chủ động mở. Ghi chú, bài nền, mô phỏng và vấn đáp mặc định thu gọn. “Mục lục lời giải” dẫn đến cả bảy mục và có điều khiển mở hoặc thu gọn. Tra cứu xong trả tiêu điểm và vị trí đọc. |
+| Tổng kết và làm lại | Hiện số đúng, sai, bỏ trống và mẫu số dùng để tính điểm. “Làm lại” cho thử lại một câu. “Luyện câu sai” tạo lượt mới, giữ nguyên danh sách để câu không biến mất giữa lúc đọc lời giải |
+| Luyện lại | Nút ở đầu trang mở hộp xác nhận. Nêu rõ phạm vi mặc định theo chương, nhóm hoặc lượt thi và cho chọn toàn môn. Hiển thị tác động trước khi xác nhận, giữ lịch sử và tiến độ ngoài trắc nghiệm. Hủy hoặc Esc trả tiêu điểm về nút mở |
 | Accordion vấn đáp | Câu hỏi luôn hiện. Mở gợi ý hoặc mở lời giải theo trình tự khái niệm → nguyên lý → thuật toán → điểm mạnh, hạn chế → ví dụ. Người học tự đánh dấu đã ôn sau khi trả lời |
 | Bài tính tay | Giữ đề, dữ kiện và quy ước ở đầu. Mỗi bước cho thấy phép biến đổi, kích thước nếu là ma trận, kết quả trung gian và cách kiểm tra |
 | Mã Python | Ý tưởng, đầu vào, mã có chú thích, đầu ra kỳ vọng. Nút “Sao chép” báo kết quả qua vùng trạng thái. Nếu trình duyệt chặn clipboard, chọn sẵn nội dung và hướng dẫn dùng phím sao chép |

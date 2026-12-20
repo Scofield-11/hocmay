@@ -49,7 +49,6 @@ with sync_playwright() as playwright:
 
     def grade(letter):
         page.locator("label.option").filter(has=page.locator('input[value="'+letter+'"]')).click()
-        page.locator('[data-quiz="check"]').click()
         expect(page.locator(".reasons")).to_be_visible()
 
     def reflow():
@@ -79,17 +78,59 @@ with sync_playwright() as playwright:
     expect(page.locator("html")).to_have_attribute("data-theme","dark")
     screenshot("overview-dark")
     page.locator("#themeBtn").click()
+    slide_count = book_count = page_count = 0
     for ch, chapter in bank.items():
         for s in chapter["theory"]:
             open_route(ch,"ly-thuyet",s["id"])
             expect(page.locator(".lesson .katex").first).to_be_visible()
             expect(page.locator(".lesson .warn")).to_be_visible()
+            expect(page.locator(".lesson .reading")).to_have_count(5)
+            expect(page.locator("#openExplain")).to_have_count(0)
+            if s["slides"]:
+                slide_count+=1
+                pages=[(f,p) for f,a,b in s["slides"] for p in range(a,b+1)]
+                page_count+=len(pages)
+                page.locator(".slide-reader").click()
+                expect(page.locator(".slide-jump option")).to_have_count(len(pages) if len(pages)>1 else 0)
+                page.evaluate("""async pages=>{
+                  const dialog=document.querySelector('#slideDialog');
+                  const jump=dialog.querySelector('.slide-jump');
+                  const img=dialog.querySelector('img');
+                  for (const [i,[f,p]] of pages.entries()) {
+                    if (jump) {
+                      jump.value=String(i);
+                      jump.dispatchEvent(new Event("change"));
+                    }
+                    await img.decode();
+                    const link=dialog.querySelector("a.source-link");
+                    if (!img.src.endsWith('/'+String(f).padStart(2,'0')+'/'+p+'.webp') ||
+                        !decodeURIComponent(link.pathname).endsWith('/'+SOURCES[f]) ||
+                        link.hash!=='#page='+p || !dialog.querySelector('.slide-note').textContent.trim())
+                      throw Error('Source mismatch '+img.src);
+                  }
+                }""",pages)
+                if len(pages)>1:
+                    expect(page.locator("#slideDialog [data-next]")).to_be_disabled()
+                else:
+                    expect(page.locator("#slideDialog [data-next],#slideDialog [data-prev]")).to_have_count(0)
+                page.keyboard.press("Escape")
+                expect(page.locator(".slide-reader")).to_be_focused()
+            else:
+                book_count+=1
+                expect(page.locator(".slide-reader")).to_have_count(0)
+                pages={q["page"] for q in chapter["quiz"] if q["topic"]==s["id"] and q.get("page")}
+                sources=page.locator(".lesson>.steps").first.locator(".source-link")
+                assert pages and sources.evaluate_all("""links=>links.every(a=>
+                    decodeURIComponent(a.pathname).endsWith('/'+SOURCES[0]))""")
+                assert {int(link.get_attribute("href").split("#page=")[1]) for link in sources.all()}==pages
             links=page.locator(".related a").evaluate_all("(links)=>links.map(a=>a.hash.split('/').pop())")
             assert links==[q["id"] for q in chapter["quiz"] if q["topic"]==s["id"]]
         open_route(ch,"thuc-hanh")
         expect(page.locator(".practice")).to_have_count(len(chapter["practice"]))
         open_route(ch,"trac-nghiem")
         expect(page.locator("#questionJump option")).to_have_count(len(chapter["quiz"]))
+    assert (slide_count,book_count,page_count)==(30,13,305)
+    print("PASS all 305 source pages and PDF links across 30 lessons, 13 workbook sections",flush=True)
     rendered=page.evaluate("""async()=>{
       const parser=new DOMParser();
       let cards=0,figures=0;
@@ -121,8 +162,8 @@ with sync_playwright() as playwright:
     page.locator('input[value="A"]').focus()
     page.keyboard.press("ArrowRight")
     page.keyboard.press("ArrowRight")
-    page.keyboard.press("Tab")
-    expect(page.locator('[data-quiz="check"]')).to_be_focused()
+    expect(page.locator('input[value="C"]')).to_be_focused()
+    expect(page.locator(".reasons")).to_have_count(0)
     page.keyboard.press("Enter")
     expect(page.locator(".question .good")).to_be_focused()
     assert "Đáp án B hoặc C" in page.locator(".question").aria_snapshot()
@@ -132,11 +173,21 @@ with sync_playwright() as playwright:
     expect(page.locator(".lesson")).to_have_id("gain")
     page.locator("#markLesson").click()
     expect(page.locator("#chapterProgress")).to_contain_text("Đã học 1/")
-    reader=page.locator(".slide-reader")
-    reader.locator("summary").click()
+    reader=page.locator("#slideDialog")
+    page.locator(".slide-reader").click()
     expect(reader.locator("img")).to_be_visible()
     reader.locator("[data-next]").click()
-    page.wait_for_function("document.querySelector('.viewer img').naturalWidth>0")
+    expect(reader.locator(".slide-jump")).to_have_value("1")
+    page.keyboard.press("ArrowRight")
+    expect(reader.locator(".slide-jump")).to_have_value("2")
+    page.keyboard.press("ArrowLeft")
+    expect(reader.locator(".slide-jump")).to_have_value("1")
+    reader.locator("[data-close]").click()
+    expect(page.locator(".slide-reader")).to_be_focused()
+    page.locator(".slide-reader").click()
+    expect(reader.locator(".slide-jump")).to_have_value("1")
+    reader.locator("img").evaluate("img=>img.decode()")
+    page.keyboard.press("Escape")
     page.locator(".related a").filter(has_text="BT 5.2").first.click()
     page.locator('[data-quiz="retry"]').click()
     grade("B")
@@ -147,6 +198,8 @@ with sync_playwright() as playwright:
     expect(page.locator("#questionJump option")).to_have_count(1)
     page.locator('label.option').nth(1).click()
     page.locator('[data-quiz="submit"]').click()
+    expect(page.locator("#submitSummary")).to_contain_text("1/1")
+    page.locator('[data-quiz="confirm"]').click()
     expect(page.locator(".question .good")).to_be_visible()
     page.locator('[data-quiz="leave"]').click()
     page.locator('[data-quiz="exam"]').click()
@@ -154,12 +207,14 @@ with sync_playwright() as playwright:
     page.reload()
     expect(page.locator('input[value="C"]')).to_be_checked()
     page.locator('[data-quiz="submit"]').click()
-    expect(page.locator(".toolbar + .good")).to_contain_text("1 đúng · 0 sai · 19 bỏ trống")
+    expect(page.locator("#submitSummary")).to_contain_text("19 câu bỏ trống")
+    page.locator('[data-quiz="confirm"]').click()
+    expect(page.locator(".quiz-score")).to_contain_text("1 đúng · 0 sai · 19 bỏ trống")
     assert state()["history"]["4"][-1]["right"]==1 and state()["answers"]["5.2"]["correct"]
     assert "5.3" not in state()["answers"]
     attempts=len(state()["history"]["4"])
     page.reload()
-    expect(page.locator(".toolbar + .good")).to_contain_text("19 bỏ trống")
+    expect(page.locator(".quiz-score")).to_contain_text("19 bỏ trống")
     assert len(state()["history"]["4"])==attempts and not page.locator('[data-quiz="submit"]').count()
     page.locator('[data-quiz="leave"]').click()
     page.locator('[data-quiz="wrong"]').click()
@@ -187,9 +242,10 @@ with sync_playwright() as playwright:
     open_route(6,"ly-thuyet","pca-chieu")
     page.locator("#angle").fill("45")
     expect(page.locator("#projection")).to_contain_text("5.000")
-    page.locator(".slide-reader summary").click()
-    page.locator(".slide-jump select").select_option(index=1)
+    page.locator(".slide-reader").click()
+    page.locator(".slide-jump").select_option(index=1)
     expect(page.locator(".slide-note")).not_to_be_empty()
+    page.keyboard.press("Escape")
     open_route(8,"thuc-hanh","eval-tl2")
     box=page.locator("#practice-eval-tl2")
     box.locator(".solution > summary").click()
@@ -212,10 +268,25 @@ with sync_playwright() as playwright:
             if width==375:screenshot("mobile-"+mode)
             open_route(3,"ly-thuyet","backprop")
             reflow()
+            open_route(4,"ly-thuyet","dung-cay")
+            page.locator(".slide-reader").click()
+            page.locator(".slide-jump").select_option(index=1)
+            expect(page.locator(".viewer img")).to_have_attribute("src","assets/slides/07/1.webp")
+            page.locator(".viewer img").evaluate("img=>img.decode()")
+            reflow()
+            page.locator("[data-slide-zoom]").click()
+            assert page.locator(".viewer").evaluate("e=>e.scrollWidth>e.clientWidth")
+            assert page.locator("#slideDialog").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+            page.locator(".viewer").press("ArrowRight")
+            page.wait_for_function("document.querySelector('.viewer').scrollLeft>0")
+            expect(page.locator(".slide-jump")).to_have_value("1")
+            page.locator("[data-slide-zoom]").click()
+            assert page.locator(".viewer").evaluate("e=>e.scrollWidth<=e.clientWidth+1")
+            page.keyboard.press("Escape")
             open_route(3,"trac-nghiem","4.19")
             reflow()
             open_route(3,"thuc-hanh","4.27")
-            page.locator("#practice-4\\.27 .solution summary").click()
+            page.locator("#practice-4\\.27 .solution > summary").click()
             reflow()
         if width==375:
             page.get_by_role("button",name="Mở danh mục chương").click()
@@ -225,6 +296,16 @@ with sync_playwright() as playwright:
     for factor in (1,2):
         page.evaluate("(k)=>document.documentElement.style.zoom=k",factor)
         reflow()
+    open_route(1,"ly-thuyet","hoc")
+    page.locator(".slide-reader").click()
+    reader.locator("img").evaluate("img=>img.decode()")
+    assert reader.evaluate("""d=>{
+        const r=d.getBoundingClientRect();
+        return r.top>=0 && r.left>=0 && r.bottom<=innerHeight && r.right<=innerWidth;
+    }""")
+    expect(reader.locator("[data-next]")).to_be_in_viewport()
+    reader.locator("[data-close]").click()
+    page.evaluate("document.documentElement.style.zoom=1")
     print("PASS responsive light/dark at 320, 375, 768, 1024 and 1440px, 200% zoom, mobile navigation",flush=True)
     assert not errors,errors
     blocked=browser.new_context(offline=True)
@@ -233,8 +314,12 @@ with sync_playwright() as playwright:
     bp.goto(url+"#/chuong/1/trac-nghiem")
     expect(bp.locator(".question")).to_be_visible()
     bp.locator(".option").nth(2).click()
-    bp.locator('[data-quiz="check"]').click()
     expect(bp.locator(".reasons")).to_be_visible()
+    bp.locator("[data-reset-quiz]").click()
+    bp.locator("#resetQuiz .primary").click()
+    expect(bp.locator(".question input:enabled").first).to_be_visible()
+    expect(bp.locator(".question input:checked,.reasons")).to_have_count(0)
+    assert bp.evaluate("tally().done===0 && !persistent")
     print("PASS file:// offline, zero browser errors or network requests, storage-disabled fallback")
     page.evaluate("""()=>localStorage.setItem('hocmay.course.v1',JSON.stringify(
       {version:1,theme:'dark',last:'#/chuong/2/ly-thuyet',learned:{'2/khop':true}}))""")
