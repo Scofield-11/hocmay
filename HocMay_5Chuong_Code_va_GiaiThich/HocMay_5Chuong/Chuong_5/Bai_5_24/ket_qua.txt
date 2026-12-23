@@ -1,0 +1,3 @@
+2 Train MSE: 1.818 Test MSE: 2.476
+5 Train MSE: 0.023 Test MSE: 1.029
+10 Train MSE: 0.0 Test MSE: 0.98

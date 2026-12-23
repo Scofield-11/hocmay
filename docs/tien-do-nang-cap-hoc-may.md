@@ -1,6 +1,20 @@
 # Sổ biên soạn giáo trình Học máy
 
-Cập nhật ngày 19/12/2026. Sổ ghi những gì đã biên soạn và kiểm tra trong kho. Trình duyệt lưu tiến độ học ở `hocmay.course.v1` và không ghi vào tệp này. Xem [bản giao việc](prompt-nang-cap-hoc-may.md), [bản đồ nguồn](ban-do-nguon.md) và [cách kiểm toán](kiem-toan.md).
+Cập nhật ngày 22/12/2026. Sổ ghi những gì đã biên soạn và kiểm tra trong kho. Trình duyệt lưu tiến độ học ở `hocmay.course.v1` và không ghi vào tệp này. Xem [bản giao việc](prompt-nang-cap-hoc-may.md), [bản đồ nguồn](ban-do-nguon.md) và [cách kiểm toán](kiem-toan.md).
+
+## Tài liệu tóm tắt và bài lập trình vấn đáp · 22/12/2026
+
+- **Tài liệu trong `them/`**. Rút gọn tên 13 tệp theo chương sách bài tập. Giữ nguyên hai ngoại lệ `chuong_1.md` và `chuong_2.md`. Các bộ trắc nghiệm còn lại có đuôi `_trac_nghiem.md`, kể cả bản sao chương 5. Tệp lý thuyết dùng mẫu `chuong_N.md`, thêm `_mo_rong` cho bản thứ hai của chương 5 và `_logistic`, `_svm` để phân biệt hai phần chương 6. Đối chiếu SHA-256 xác nhận nội dung cả 15 tệp không đổi.
+- **[Bài lập trình vấn đáp](../van_dap/README.md)**. Đối chiếu bản PDF 41 trang với danh sách bài mở. Có 22 bài lập trình trong sách, mỗi bài gồm một chương trình Python không chú thích, một hướng dẫn cùng tên, một hình, phép tính tay, kết quả chạy và câu tự kiểm tra. Ba ví dụ Python bổ sung của web về vector, PCA và đánh giá vẫn ở giáo trình. Không thay đổi nội dung trang web hoặc tiến độ học.
+
+| Chương sách | Bài lập trình | Trang PDF | Điểm cần nhớ |
+|---|---|---|---|
+| 2–4 | 2.25, 3.29–3.30, 4.26–4.28 | 9, 14, 19–20 | Chọn theo RMSE hoặc F1 trên phần để chọn. Mạng tự viết hỗ trợ nhiều tầng, hồi quy nhiều đầu ra và phân lớp |
+| 5–6 | 5.22–5.25, chương 6 bài 2 và 4 | 24–25, 28 | Đủ 14 dòng ID3. Có CSV khách tự tạo và 100 mẫu Iris cho logistic không nhập scikit-learn |
+| 7 | Bài 2, 3, 4, 5, 7, 8 | 33–34 | Tự viết MyKMeans và MyDBSCAN, đối chiếu cách phân cụm và vị trí nhiễu |
+| 8 | Bài 1, 3, 4, 5 | 37–38 | AdaBoost đặt tối đa 3 vòng, dừng khi ngưỡng 3,5 đúng cả 8 mẫu. Biến thể một nhãn minh họa đủ 3 lượt |
+
+Đã chạy riêng 22/22 lệnh trên Python 3.12.10 với Matplotlib dùng Agg, so kết quả mẫu trừ thời gian đo. Đã kiểm tra 98 đoạn mã trích, 258 liên kết nội bộ trong phần vấn đáp, 22 hình ở hai kích thước và bốn tệp ảnh đầu ra của 5.25. Đã kiểm tra gradient bằng sai phân trên 9 cấu hình, đối chiếu 12 trường hợp DBSCAN với thư viện và chạy hai bộ dữ liệu AdaBoost. Chưa thử khả năng tự học với người mới thực tế.
 
 ## Viết lại phần chữa trắc nghiệm · 19/12/2026
 
