@@ -1,45 +1,65 @@
 from pathlib import Path
 import numpy as np
-import matplotlib.pyplot as plt
 
-tep = Path(__file__).with_name("iris.csv")
-bang = np.loadtxt(tep, delimiter=",", skiprows=1)
-X = bang[:, :2]
-y = bang[:, 2]
-X = (X - X.mean(axis=0)) / X.std(axis=0)
 
-hinh, (trai, phai) = plt.subplots(1, 2, figsize=(11, 5))
-for nhan, ten, dau in [(0, "Setosa", "o"), (1, "Versicolor", "^")]:
-    nhom = X[y == nhan]
-    phai.scatter(nhom[:, 0], nhom[:, 1], label=ten, marker=dau, alpha=0.65)
+class LogisticRegression:
+    def __init__(self, learning_rate=0.1, epochs=200):
+        self.learning_rate = learning_rate
+        self.epochs = epochs
+        self.weights = None
+        self.bias = 0
+        self.loss_history = []
 
-for toc_do in [0.01, 0.1, 1.0]:
-    w = np.zeros(2)
-    b = 0
-    lich_su = []
-    for luot in range(200):
-        z = X @ w + b
-        p = 1 / (1 + np.exp(-z))
-        loi = np.mean(np.logaddexp(0, z) - y * z)
-        lich_su.append(loi)
-        dw = X.T @ (p - y) / len(y)
-        db = np.mean(p - y)
-        w -= toc_do * dw
-        b -= toc_do * db
+    def sigmoid(self, z):
+        return 1 / (1 + np.exp(-z))
 
-    z = X @ w + b
-    loi_cuoi = np.mean(np.logaddexp(0, z) - y * z)
-    lich_su.append(loi_cuoi)
-    print(f"Tốc độ {toc_do}  Loss={loi_cuoi:.5f}  Số đúng={np.sum((z >= 0) == y)}/100")
-    duong = trai.plot(lich_su, label=f"η = {toc_do}")[0]
-    x1 = np.array([X[:, 0].min(), X[:, 0].max()])
-    x2 = -(w[0] * x1 + b) / w[1]
-    phai.plot(x1, x2, color=duong.get_color(), label=f"η = {toc_do}")
+    def loss(self, y, y_pred):
+        p = np.clip(y_pred, 1e-15, 1 - 1e-15)
+        return -np.mean(y * np.log(p) + (1 - y) * np.log(1 - p))
 
-trai.set(xlabel="Số lượt cập nhật", ylabel="Loss trung bình", title="Sai số khi học")
-phai.set(xlabel="Chiều dài đài hoa đã chuẩn hóa", ylabel="Chiều rộng đã chuẩn hóa",
-         title="Đường có xác suất bằng 0,5")
-trai.legend()
-phai.legend()
-hinh.tight_layout()
-plt.show()
+    def fit(self, X, y):
+        n_samples, n_features = X.shape
+        self.weights = np.zeros(n_features)
+        self.bias = 0
+        self.loss_history = []
+
+        for epoch in range(self.epochs):
+            z = np.dot(X, self.weights) + self.bias
+            y_pred = self.sigmoid(z)
+            self.loss_history.append(self.loss(y, y_pred))
+
+            dw = np.dot(X.T, (y_pred - y)) / n_samples
+            db = np.mean(y_pred - y)
+
+            self.weights -= self.learning_rate * dw
+            self.bias -= self.learning_rate * db
+
+        final_pred = self.predict_proba(X)
+        self.loss_history.append(self.loss(y, final_pred))
+
+    def predict_proba(self, X):
+        z = np.dot(X, self.weights) + self.bias
+        return self.sigmoid(z)
+
+    def predict(self, X):
+        return np.where(self.predict_proba(X) >= 0.5, 1, 0)
+
+
+if __name__ == "__main__":
+    data_path = Path(__file__).with_name("iris.csv")
+    data = np.loadtxt(data_path, delimiter=",", skiprows=1)
+    X = data[:, :2]
+    y = data[:, 2]
+    X = (X - X.mean(axis=0)) / X.std(axis=0)
+
+    for lr in [0.01, 0.1, 1.0]:
+        model = LogisticRegression(learning_rate=lr, epochs=200)
+        model.fit(X, y)
+        y_pred = model.predict(X)
+        final_loss = model.loss_history[-1]
+        correct = np.sum(y_pred == y)
+        print(
+            f"Learning rate {lr}: Loss = {final_loss:.5f}, "
+            f"Weights = {model.weights.round(4)}, Bias = {model.bias:.4f}, "
+            f"Đúng = {correct}/{len(y)}"
+        )

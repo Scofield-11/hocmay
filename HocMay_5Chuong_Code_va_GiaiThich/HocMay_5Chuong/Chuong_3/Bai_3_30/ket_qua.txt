@@ -1,6 +1,0 @@
-Tham số tốt nhất: {'perceptron__alpha': 0.0001, 'perceptron__penalty': 'l2'}
-CV F1: 0.9521294765597549
-Accuracy: 0.9649122807017544
-Precision: 0.9523809523809523
-Recall: 0.9523809523809523
-F1: 0.9523809523809523
