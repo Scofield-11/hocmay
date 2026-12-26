@@ -1,251 +1,377 @@
-# Giải thích chi tiết Mục 3.4 – 3.6 (Hết Chương 3): Mạng Nơ-ron Nhân tạo (MLP), Lan truyền Xuôi & Lan truyền Ngược
+# CHƯƠNG 4: CÂY QUYẾT ĐỊNH (DECISION TREE - ID3) & HỌC KẾT HỢP (ENSEMBLE LEARNING) — CẨM NANG SIÊU CHI TIẾT
 
-> **Cách xem trong VS Code:** Mở tệp và nhấn `Ctrl + Shift + V` (Windows/Linux) hoặc `Cmd + Shift + V` (macOS) để bật **Markdown Preview** hiển thị trọn vẹn công thức toán LaTeX và ma trận.
->
-> **Phạm vi:** Trọn bộ nửa sau Chương 3 của giáo trình (**Mục 3.4 Kiến trúc MLP & ReLU**, **Mục 3.5 Lan truyền xuôi**, **Mục 3.6 Lan truyền ngược**), tương ứng toàn bộ **Chương 4 (BT 4.1 – BT 4.28)** trong sách *Bài tập Học máy v6*.
+## MỤC LỤC CHƯƠNG 4
 
----
-
-## Mục lục nhanh
-
-1. [Mục 3.4: Kiến trúc Mạng nhiều lớp (MLP) & Hàm kích hoạt ReLU](#muc-34)
-2. [Mục 3.5: Lan truyền xuôi (Forward Propagation) & Kích thước ma trận](#muc-35)
-3. [Mục 3.6: Quy tắc dây chuyền & Lan truyền ngược (Backpropagation)](#muc-36)
-4. [Giải chi tiết 4 bài toán tính tay kinh điển (BT 4.19, 4.20, 4.24, 4.25)](#bai-tap-tinh-tay)
-5. [Giải thích nhanh trọn bộ 20 câu Trắc nghiệm (BT 4.1 – BT 4.20)](#trac-nghiem)
-6. [Câu hỏi xoáy thi Vấn đáp & Bảng công thức chốt nhanh](#van-dap)
-
----
-
-<a id="muc-34"></a>
-## 1. Mục 3.4: Kiến trúc Mạng nhiều lớp (MLP) & Hàm kích hoạt ReLU
-
-### 1.1. Tại sao cần Mạng nhiều lớp (MLP)?
-
-Ở Mục 3.3, một **Perceptron** đơn lẻ chỉ vẽ được đúng **1 đường thẳng** (hoặc 1 siêu phẳng) để cắt không gian thành 2 nửa. Vì vậy, nó hoàn toàn bất lực trước những bài toán phi tuyến như cổng logic **XOR** (2 điểm chéo nhau cùng màu).
-
-**Mạng nơ-ron nhiều lớp (MLP — Multi-Layer Perceptron)** giải quyết bức tường đó bằng cách ghép nhiều nơ-ron thành **nhiều tầng nối tiếp nhau**. Mỗi nơ-ron ở tầng sau kết hợp đầu ra của các nơ-ron ở tầng trước để tạo ra những đường biên gấp khúc, uốn lượn cực kỳ linh hoạt.
-
-### 1.2. Cấu tạo bên trong 1 Nơ-ron nhân tạo
-
-Một nơ-ron đơn lẻ làm đúng **2 việc liên tiếp**:
-1. **Bước tuyến tính (Tiền kích hoạt — Pre-activation):** Nhận các đầu vào $x_1, x_2, \dots, x_m$, nhân với trọng số kết nối $w_1, w_2, \dots, w_m$, cộng dồn lại rồi cộng thêm hệ số chặn **bias** $b$:
-   $$z = w_1 x_1 + w_2 x_2 + \dots + w_m x_m + b = w^T x + b$$
-2. **Bước phi tuyến (Kích hoạt — Activation):** Cho tổng $z$ đi qua một hàm phi tuyến $\phi(\cdot)$ (phổ biến nhất là **ReLU**) để xuất ra tín hiệu kích hoạt $a = \phi(z)$.
-
-* **Vai trò của từng thành phần:**
-  * $x_1, \dots, x_m$: Các giá trị đầu vào (đặc trưng của mẫu hoặc tín hiệu từ tầng trước).
-  * $w_i$: Trọng số kết nối, đo mức độ quan trọng và chiều tác động của đầu vào thứ $i$.
-  * $b$ (**Bias**): Dịch chuyển ngưỡng kích hoạt sang trái/phải khỏi gốc tọa độ $0$ (nếu không có $b$, mọi nơ-ron ReLU đều bị ép bẻ góc đúng tại $w^T x = 0$).
-
-### 1.3. Ba khu vực trong một mạng MLP kết nối đầy đủ (Dense / Fully-connected)
-
-| Khu vực | Vai trò chính | Có trọng số & bias không? |
-| :--- | :--- | :--- |
-| **1. Tầng đầu vào (Input Layer)** | Tiếp nhận trực tiếp vector đặc trưng $x \in \mathbb{R}^d$ từ bên ngoài đưa vào mạng. | **KHÔNG** (chỉ là nơi đặt dữ liệu đầu vào $a^{(0)} = x$). |
-| **2. Các tầng ẩn (Hidden Layers)** | Nằm giữa Input và Output. Tự học cách **trích xuất và kết hợp đặc trưng** trung gian ở nhiều mức độ trừu tượng. | **CÓ** ($W^{(l)}, b^{(l)}$). |
-| **3. Tầng đầu ra (Output Layer)** | Tổng hợp biểu diễn từ tầng ẩn cuối để tạo ra **dự đoán cuối cùng** $\hat{y}$ (số thực hoặc xác suất lớp). | **CÓ** ($W^{(L)}, b^{(L)}$). |
-
-* **Tại sao gọi là "Tầng ẩn" (Hidden Layer)?** Vì người dùng chỉ quan sát trực tiếp được đầu vào $x$ và nhãn thật $y$ trong bảng dữ liệu; còn các giá trị trung gian $a^{(l)}$ ở tầng ẩn là biểu diễn nội bộ do mạng tự tính ra (không có nhãn quan sát trực tiếp đi kèm).
-* **Đọc đúng cấu hình `hidden_layer_sizes` trong `scikit-learn` (BT 4.9):**
-  * Khai báo `hidden_layer_sizes=(3, 2)` có nghĩa là mạng có **2 tầng ẩn**: tầng ẩn thứ nhất gồm $3$ nơ-ron, tầng ẩn thứ hai gồm $2$ nơ-ron (chưa tính tầng Input và tầng Output).
-
-### 1.4. Công thức đếm số tham số học được của một tầng kết nối đầy đủ
-
-Xét một tầng kết nối đầy đủ (Dense) nhận **$m$ đầu vào** từ tầng liền trước và có **$h$ nơ-ron** ở tầng hiện tại:
-* Mỗi trong $h$ nơ-ron đều nối dây tới đủ cả $m$ đầu vào $\Rightarrow$ số trọng số trong ma trận $W$ là phép **nhân**:
-  $$\text{Số trọng số } W = m \times h$$
-* Mỗi nơ-ron có $1$ hệ số chặn riêng $\Rightarrow$ số bias là $h$ (nếu mạng có dùng bias).
-* **Tổng số tham số của tầng:** $m \times h + h$ (có bias) hoặc $m \times h$ (không bias).
-
-> **Ví dụ đếm tham số nhanh (BT 4.12 & mở rộng):**
-> * *BT 4.12:* Tầng ẩn có $h = 5$ nơ-ron nhận từ $m = 3$ đầu vào, **không tính bias** $\Rightarrow$ số trọng số là $3 \times 5 = \mathbf{15}$ (cẩn thận bẫy cộng $3 + 5 = 8$, hoặc cộng thêm 5 bias ra $20$ khi đề bảo không tính bias!).
-> * *Mạng nhiều tầng:* Đầu vào $4$ đặc trưng, `hidden_layer_sizes=(3, 2)`, đầu ra $1$ nơ-ron (có bias):
->   * Tầng ẩn 1 ($4 \to 3$): $4 \times 3 + 3 = 15$ tham số.
->   * Tầng ẩn 2 ($3 \to 2$): $3 \times 2 + 2 = 8$ tham số.
->   * Tầng Output ($2 \to 1$): $2 \times 1 + 1 = 3$ tham số.
->   * **Tổng toàn mạng:** $15 + 8 + 3 = \mathbf{26}$ tham số (tầng Input không tính tham số!).
-
-### 1.5. Phép màu của hàm kích hoạt phi tuyến & Van một chiều ReLU
-
-**Bẫy toán học kinh điển (BT 4.11):** Điều gì xảy ra nếu ta xếp chồng $10$ tầng ẩn liên tiếp nhưng tất cả đều dùng hàm kích hoạt tuyến tính $f(z) = z$?
-Hãy thử ghép 2 tầng không có phi tuyến:
-$$y = W^{(2)}\big(W^{(1)}x + b^{(1)}\big) + b^{(2)} = \underbrace{\big(W^{(2)}W^{(1)}\big)}_{W_{\text{gộp}}} x + \underbrace{\big(W^{(2)}b^{(1)} + b^{(2)}\big)}_{b_{\text{gộp}}}$$
-Toàn bộ mạng sâu lập tức **sụp đổ thành đúng 1 phép biến đổi affine (tuyến tính) duy nhất** — thêm bao nhiêu tầng cũng không tăng thêm chút khả năng biểu diễn phi tuyến nào!
-
-**Giải pháp — Hàm kích hoạt ReLU (Rectified Linear Unit):**
-$$\operatorname{ReLU}(z)_j = \max(0, z_j) = \begin{cases} z_j & \text{nếu } z_j > 0 \\ 0 & \text{nếu } z_j \le 0 \end{cases}$$
-* **Trực giác chiếc van một chiều:** Số dương đi qua nguyên vẹn, số âm bị khóa chặt về $0$.
-* Nhờ nhát bẻ góc tại mốc $0$ đó, mỗi nơ-ron chia không gian thành 2 miền bật/tắt; ghép nhiều nơ-ron qua nhiều tầng tạo thành **hàm tuyến tính từng khúc (piecewise linear)** có thể xấp xỉ mọi đường cong phức tạp và giải dễ dàng bài toán XOR.
+1. [Bức tranh tổng quan: Cây quyết định (Decision Tree) là gì?](#1-bức-tranh-tổng-quan-cây-quyết-định-decision-tree-là-gì)
+2. [Trái tim của thuật toán ID3: Entropy & Information Gain (Độ lợi thông tin)](#2-trái-tim-của-thuật-toán-id3-entropy--information-gain-độ-lợi-thông-tin)
+3. [Thuật toán ID3 (Iterative Dichotomiser 3) hoạt động từng bước](#3-thuật-toán-id3-iterative-dichotomiser-3-hoạt-động-từng-bước)
+4. [Ví dụ chạy tay kinh điển: Bài toán "Có đi chơi Tennis không?" (Play Tennis)](#4-ví-dụ-chạy-tay-kinh-điển-bài-toán-có-đi-chơi-tennis-không-play-tennis)
+5. [Vấn đề Overfitting ở Cây quyết định & Kỹ thuật Cắt tỉa (Pruning)](#5-vấn-đề-overfitting-ở-cây-quyết-định--kỹ-thuật-cắt-tỉa-pruning)
+6. [Học kết hợp (Ensemble Learning): Sức mạnh của trí tuệ tập thể](#6-học-kết-hợp-ensemble-learning-sức-mạnh-của-trí-tuệ-tập-thể)
+7. [Kỹ thuật nền tảng: Bootstrapping (Lấy mẫu có hoàn lại)](#7-kỹ-thuật-nền-tảng-bootstrapping-lấy-mẫu-có-hoàn-lại)
+8. [Ba đại trụ cột của Học kết hợp: Bagging, Boosting và Stacking](#8-ba-đại-trụ-cột-của-học-kết-hợp-bagging-boosting-và-stacking)
+9. [So sánh toàn diện: Bagging vs. Boosting vs. Stacking](#9-so-sánh-toàn-diện-bagging-vs-boosting-vs-stacking)
+10. [Cài đặt Decision Tree & Ensemble Learning bằng Python](#10-cài-đặt-decision-tree--ensemble-learning-bằng-python)
+11. [Câu hỏi trắc nghiệm & Tự luận ôn tập Chương 4 (Kèm giải thích chi tiết)](#11-câu-hỏi-trắc-nghiệm--tự-luận-ôn-tập-chương-4)
 
 ---
 
-<a id="muc-35"></a>
-## 2. Mục 3.5: Lan truyền xuôi (Forward Propagation) & Kích thước ma trận
+## 1. BỨC TRANH TỔNG QUAN: CÂY QUYẾT ĐỊNH (DECISION TREE) LÀ GÌ?
 
-### 2.1. Bản chất của Lan truyền xuôi
+### 1.1. Ẩn dụ trực quan từ đời sống
+Hằng ngày, bộ não con người ra quyết định theo đúng cấu trúc của một **Cây quyết định**.
+Ví dụ: Sáng Chủ Nhật bạn phân vân *"Hôm nay có nên đi chơi Tennis không?"*:
+1. Bạn nhìn ra cửa sổ xem **Thời tiết (`outlook`)**:
+   * Nếu **Nhiều mây (`overcast`)** $\implies$ Thời tiết quá mát mẻ, **ĐI CHƠI NGAY (`yes`)**!
+   * Nếu **Trời nắng (`sunny`)** $\implies$ Bạn kiểm tra tiếp **Độ ẩm (`humidity`)**:
+     * Độ ẩm **Cao (`high`)** (nắng nóng oi bức) $\implies$ **Ở NHÀ (`no`)**.
+     * Độ ẩm **Bình thường (`normal`)** $\implies$ **ĐI CHƠI (`yes`)**.
+   * Nếu **Trời mưa (`rainy`)** $\implies$ Bạn kiểm tra tiếp **Gió (`wind`)**:
+     * Gió **Mạnh (`strong`)** (mưa bão) $\implies$ **Ở NHÀ (`no`)**.
+     * Gió **Nhẹ (`weak`)** $\implies$ **ĐI CHƠI (`yes`)**.
 
-**Lan truyền xuôi (Forward Propagation / Forward Pass)** là quá trình truyền tín hiệu một chiều từ trái sang phải (từ Input qua các tầng ẩn tới Output) để **tính ra đầu ra dự đoán $\hat{y}$** với bộ trọng số hiện tại.
+### 1.2. Cấu trúc của một Cây quyết định
+Một Cây quyết định là một mô hình **Học có giám sát** (chủ yếu dùng cho **Phân lớp**, nhưng cũng dùng được cho Hồi quy) có cấu trúc giống một cái cây lộn ngược gồm 3 thành phần:
+* **Nút gốc (Root Node):** Nút nằm trên cùng, chứa toàn bộ tập dữ liệu ban đầu và đặt câu hỏi quan trọng nhất đầu tiên (ví dụ: `outlook?`).
+* **Nút trong / Nút quyết định (Internal / Decision Node):** Các nút ở giữa, đại diện cho một phép kiểm tra trên một thuộc tính (ví dụ: `humidity?`, `wind?`). Các nhánh (Edges) đi ra từ nút tương ứng với các giá trị có thể có của thuộc tính đó.
+* **Nút lá (Leaf Node):** Các nút ở tận cùng dưới đáy, **không chia nhánh nữa**, chứa **nhãn dự đoán cuối cùng** (ví dụ: `yes` hoặc `no`).
 
-Hai nguyên tắc cần nhớ:
-1. Trong suốt lượt lan truyền xuôi, toàn bộ trọng số $W^{(l)}, b^{(l)}$ **đứng yên không thay đổi** (chưa học hay cập nhật gì cả).
-2. Mạng phải **lưu tạm** các giá trị trung gian $z^{(l)}$ và $a^{(l)}$ của từng tầng vào bộ nhớ đệm, vì lát nữa lượt lan truyền ngược sẽ dùng lại chính chúng để tính đạo hàm.
-
-### 2.2. Công thức đệ quy từng tầng
-
-Đặt $a^{(0)} = x$. Với mỗi tầng $l = 1, 2, \dots, L$:
-$$z^{(l)} = W^{(l)} a^{(l-1)} + b^{(l)}, \qquad a^{(l)} = \phi_l\big(z^{(l)}\big)$$
-Đầu ra cuối cùng của mạng là $\hat{y} = a^{(L)}$.
-
-### 2.3. Kiểm tra kích thước ma trận (Tránh nhân ngược chiều!)
-
-* **Quy ước vector cột (dùng trong công thức lý thuyết & đề thi BT 4.19, 4.24):**
-  * $a^{(l-1)}$ có kích thước $(h_{l-1} \times 1)$.
-  * $W^{(l)}$ có kích thước $(h_l \times h_{l-1})$ — **số hàng bằng số nơ-ron tầng mới, số cột bằng số nơ-ron tầng cũ**.
-  * Phép nhân $W^{(l)} a^{(l-1)}$ có kích thước $(h_l \times h_{l-1}) \cdot (h_{l-1} \times 1) = (h_l \times 1)$ $\Rightarrow$ khớp hoàn toàn với $b^{(l)}$ và $z^{(l)}$!
-* **Quy ước lập trình theo lô (NumPy / PyTorch):** Khi gom $N$ mẫu xếp theo hàng thành ma trận $A^{(l-1)}$ cỡ $(N \times h_{l-1})$, phép nhân sẽ đổi vế và chuyển vị:
-  $$Z^{(l)} = A^{(l-1)} \big(W^{(l)}\big)^T + b^{(l)T}$$
-
-### 2.4. Chọn hàm kích hoạt $\phi_L$ ở Tầng đầu ra (Output Layer)
-
-| Bài toán | Hàm kích hoạt tầng Output $\phi_L$ | Ý nghĩa đầu ra $\hat{y}$ |
-| :--- | :--- | :--- |
-| **Hồi quy (Regression)** | Tuyến tính (Identity): $\hat{y} = z^{(L)}$ | Mọi số thực $(-\infty, +\infty)$ không bị chặn trần/sàn. |
-| **Phân loại nhị phân (2 lớp)** | Sigmoid: $\sigma(z) = \frac{1}{1 + e^{-z}}$ | Xác suất thuộc lớp dương trong khoảng $(0, 1)$. |
-| **Phân loại đa lớp ($C$ lớp)** | Softmax: $\frac{e^{z_k}}{\sum_j e^{z_j}}$ | Vector $C$ xác suất dương có tổng bằng $1$. |
-
-*(Chú ý khi làm bài thi viết tay: luôn đọc kỹ đề bài xem tầng Output có áp ReLU hay để tuyến tính — ví dụ ở BT 4.19 và 4.24 đề quy định dùng ReLU cho cả mạng).*
+### 1.3. Câu hỏi cốt lõi nhất của thuật toán xây dựng Cây
+Với một bảng dữ liệu có 4 thuộc tính (`outlook`, `temperature`, `humidity`, `wind`), **làm sao máy tính biết nên chọn thuộc tính nào đưa lên làm Nút gốc (hỏi trước), thuộc tính nào hỏi sau** để cây ngắn gọn và phân loại chính xác nhất?
+$\implies$ Câu trả lời nằm ở **Entropy** và **Information Gain** trong thuật toán **ID3**!
 
 ---
 
-<a id="muc-36"></a>
-## 3. Mục 3.6: Quy tắc dây chuyền & Lan truyền ngược (Backpropagation)
+## 2. TRÁI TIM CỦA THUẬT TOÁN ID3: ENTROPY & INFORMATION GAIN
 
-### 3.1. Phân biệt rạch ròi 3 khái niệm hay bị đánh đồng (BT 4.14 – 4.18, 4.23)
+### 2.1. Entropy $H(S)$ — Thước đo độ "hỗn loạn / không tinh khiết"
 
-1. **Hàm mất mát (Loss Function $J$):** Biến sai lệch giữa dự đoán $\hat{y}$ và nhãn thật $y$ thành **1 con số vô hướng** (ví dụ $J = \frac{1}{2}(y - \hat{y})^2$).
-2. **Lan truyền ngược (Backpropagation):** Là thuật toán áp dụng **quy tắc dây chuyền (Chain Rule)** đi ngược từ **Output $\to$ Input** để **TÍNH GRADIENT** (đạo hàm riêng của $J$ theo từng trọng số $W^{(l)}$ và bias $b^{(l)}$). Backprop **chỉ tính đạo hàm**, chưa sửa trọng số!
-3. **Gradient Descent (Optimizer):** Mới là thuật toán **dùng gradient do Backprop tính ra** để cập nhật trọng số nhằm giảm $J$:
-   $$W^{(l)} \leftarrow W^{(l)} - \eta \, \nabla_{W^{(l)}} J, \qquad b^{(l)} \leftarrow b^{(l)} - \eta \, \nabla_{b^{(l)}} J$$
+Hãy tưởng tượng bạn có 3 chiếc túi đựng bi Xanh (`yes`) và bi Đỏ (`no`):
+* **Túi 1:** $10$ bi Xanh, $0$ bi Đỏ $\implies$ **Tinh khiết tuyệt đối!** Nhắm mắt bốc ra chắc chắn $100\%$ là bi Xanh $\implies$ **Độ hỗn loạn (Entropy) = $0$ (nhỏ nhất)**.
+* **Túi 2:** $5$ bi Xanh, $5$ bi Đỏ $\implies$ **Hỗn loạn cực đại!** Tỷ lệ $50/50$, rất khó đoán bốc ra màu gì $\implies$ **Entropy đạt cực đại** (bằng $1$ nếu dùng $\log_2$, hoặc bằng $\ln(2) \approx 0.693$ nếu dùng $\ln$).
+* **Túi 3:** $9$ bi Xanh, $1$ bi Đỏ $\implies$ Khá tinh khiết, độ hỗn loạn thấp $\implies$ Entropy nhỏ (gần $0$).
 
-### 3.2. Công thức cốt lõi của Lan truyền ngược
+**Công thức toán học của Entropy:**
+Cho một tập dữ liệu $S$ gồm $C$ lớp, trong đó tỷ lệ (xác suất) của lớp thứ $c$ là $p_c = \frac{|S_c|}{|S|}$:
+$$
+H(S) = -\sum_{c=1}^{C} p_c \log(p_c)
+$$
+*(Quy ước: $0 \log(0) = 0$. Lưu ý về cơ số logarit: Trong sách giáo khoa quốc tế thường dùng $\log_2$, còn trong slide bài giảng của trường dùng logarit tự nhiên $\ln$ — ký hiệu là $\log$. Việc chọn cơ số nào **KHÔNG làm thay đổi thứ tự chọn thuộc tính** của thuật toán ID3!)*
 
-Tại mỗi tầng $l$, ta định nghĩa **tín hiệu lỗi (error signal)** là đạo hàm của hàm mất mát theo tiền kích hoạt $z^{(l)}$:
-$$\delta^{(l)} = \frac{\partial J}{\partial z^{(l)}} \in \mathbb{R}^{h_l \times 1}$$
+### 2.2. Information Gain $G(x, S)$ — Độ lợi thông tin
 
-Dòng tín hiệu lỗi $\delta$ truyền ngược từ tầng cuối $L$ về tầng $1$ theo **3 bước lặp lại**:
+Khi ta dùng một thuộc tính $x$ (ví dụ: `outlook`) để chia tập $S$ thành các tập con $S_1, S_2, \dots, S_K$, ta tính **Entropy có trọng số sau khi chia**:
+$$
+H(x, S) = \sum_{k=1}^{K} \frac{|S_k|}{|S|} H(S_k)
+$$
 
-1. **Khởi tạo tại tầng đầu ra $L$:**
-   $$\delta^{(L)} = \frac{\partial J}{\partial a^{(L)}} \odot \phi_L'\big(z^{(L)}\big)$$
-   * Với hàm mất mát $J = \frac{1}{2}(y - \hat{y})^2 = \frac{1}{2}(\hat{y} - y)^2$, ta luôn có $\frac{\partial J}{\partial \hat{y}} = \hat{y} - y$ (**chú ý đúng dấu: dự đoán trừ nhãn thật!**).
-2. **Tính Gradient cho trọng số và bias tại tầng $l$:**
-   $$\nabla_{W^{(l)}} J = \delta^{(l)} \big(a^{(l-1)}\big)^T, \qquad \nabla_{b^{(l)}} J = \delta^{(l)}$$
-   * **Trực giác cực dễ nhớ:** *Trách nhiệm của 1 sợi dây = (Lỗi tại nút đích $\delta$) $\times$ (Tín hiệu đi tới từ nút nguồn $a_{\text{trước}}$)*.
-   * **Kiểm tra kích thước:** Cột $(h_l \times 1)$ nhân hàng $(1 \times h_{l-1})$ tạo ra ma trận $(h_l \times h_{l-1})$ **trùng khít từng ô với $W^{(l)}$**!
-3. **Truyền ngược tín hiệu lỗi về tầng liền trước $l - 1$:**
-   $$\delta^{(l-1)} = \Big(\big(W^{(l)}\big)^T \delta^{(l)}\Big) \odot \phi_{l-1}'\big(z^{(l-1)}\big)$$
-   * Ký hiệu $\odot$ là phép nhân từng cặp phần tử tương ứng (Hadamard product).
-   * **Cánh cổng đạo hàm của ReLU:**
-     $$\operatorname{ReLU}'(z_j) = \begin{cases} 1 & \text{nếu } z_j > 0 \text{ (van mở $\to$ lỗi đi qua nguyên vẹn)} \\ 0 & \text{nếu } z_j < 0 \text{ (van đóng $\to$ chặn đứng lỗi về } 0\text{!)} \end{cases}$$
-     *(Tại đúng điểm gãy $z_j = 0$, ReLU không khả vi trơn nên ta quy ước chọn dưới đạo hàm bằng $0$).*
+**Độ lợi thông tin (Information Gain)** chính là **mức độ giảm đi của sự hỗn loạn** sau khi ta biết thông tin về thuộc tính $x$:
+$$
+G(x, S) = H(S) - H(x, S)
+$$
 
-> **Kỷ luật sắt khi cập nhật:** Phải giữ nguyên toàn bộ bộ trọng số cũ của lượt xuôi để tính xong gradient cho **mọi tầng** rồi mới đồng loạt cập nhật trọng số. Tuyệt đối không vừa sửa $W^{(2)}$ xong đã lấy $W^{(2)}$ mới đi nhân truyền ngược về tầng 1!
-
----
-
-<a id="bai-tap-tinh-tay"></a>
-## 4. Giải chi tiết 4 bài toán tính tay kinh điển (BT 4.19, 4.20, 4.24, 4.25)
-
-Cả 4 bài toán này dùng chung một cấu trúc mạng **2–2–1** (2 input, 1 tầng ẩn 2 nơ-ron, 1 output), không có bias ($b = 0$), dùng kích hoạt **ReLU**, với:
-$$x = \begin{bmatrix} 1 \\ 2 \end{bmatrix}, \qquad W^{(1)} = I_2 = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}, \qquad W^{(2)} = \begin{bmatrix} 1 & 1 \end{bmatrix}$$
-
-> **CẢNH BÁO BẪY KINH ĐIỂN:** $W^{(1)} = I_2 = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}$ là **ma trận đơn vị** (đường chéo bằng 1, ngoài đường chéo bằng 0). Rất nhiều bạn đọc nhầm thành ma trận toàn số 1 $\begin{bmatrix} 1 & 1 \\ 1 & 1 \end{bmatrix}$ dẫn đến tính sai toàn bộ bài!
-
-### Bài 1: Lan truyền xuôi (BT 4.19 & BT 4.24)
-
-**Yêu cầu:** Tính $z^{(1)}, a^{(1)}, z^{(2)}, a^{(2)}$ và đầu ra cuối cùng $\hat{y}$ của mạng.
-
-* **Bước 1 — Tầng ẩn 1 ($W^{(1)}$ cỡ $2\times 2$ nhân $x$ cỡ $2\times 1$):**
-  $$z^{(1)} = W^{(1)} x = \begin{bmatrix} 1 & 0 \\ 0 & 1 \end{bmatrix}\begin{bmatrix} 1 \\ 2 \end{bmatrix} = \begin{bmatrix} 1\cdot 1 + 0\cdot 2 \\ 0\cdot 1 + 1\cdot 2 \end{bmatrix} = \begin{bmatrix} 1 \\ 2 \end{bmatrix}$$
-* **Bước 2 — Kích hoạt ReLU tại tầng ẩn 1:**
-  Vì cả $1 > 0$ và $2 > 0$ nên ReLU giữ nguyên:
-  $$a^{(1)} = \operatorname{ReLU}\big(z^{(1)}\big) = \begin{bmatrix} \max(0, 1) \\ \max(0, 2) \end{bmatrix} = \begin{bmatrix} 1 \\ 2 \end{bmatrix}$$
-* **Bước 3 — Tầng đầu ra 2 ($W^{(2)}$ cỡ $1\times 2$ nhân $a^{(1)}$ cỡ $2\times 1$):**
-  $$z^{(2)} = W^{(2)} a^{(1)} = \begin{bmatrix} 1 & 1 \end{bmatrix}\begin{bmatrix} 1 \\ 2 \end{bmatrix} = 1\cdot 1 + 1\cdot 2 = 3$$
-* **Bước 4 — Kích hoạt ReLU tại tầng đầu ra:**
-  $$\hat{y} = a^{(2)} = \operatorname{ReLU}(3) = \mathbf{3}$$
-  $\Rightarrow$ **Đáp án BT 4.19 là C (3).**
+* **Ý nghĩa trực quan:**
+  * Nếu $G(x, S)$ **càng lớn** $\iff$ $H(x, S)$ **càng nhỏ** $\implies$ Thuộc tính $x$ chia dữ liệu thành các nhánh **càng tinh khiết** (càng phân tách rõ ràng `yes` và `no`).
+  * **Nguyên tắc vàng của ID3:** Tại mỗi nút, tính $G(x, S)$ cho tất cả các thuộc tính chưa dùng, rồi chọn thuộc tính có **Information Gain LỚN NHẤT** để phân nhánh!
 
 ---
 
-### Bài 2: Lan truyền ngược tính $\frac{\partial J}{\partial W^{(2)}}$ và $\frac{\partial J}{\partial W^{(1)}}$ (BT 4.20 & BT 4.25)
+## 3. THUẬT TOÁN ID3 (ITERATIVE DICHOTOMISER 3) HOẠT ĐỘNG TỪNG BƯỚC
 
-**Dữ kiện bổ sung:** Nhãn thật $y = 5$, hàm mất mát $J = \frac{1}{2}(y - \hat{y})^2$.
+Thuật toán **ID3** (do Ross Quinlan đề xuất năm 1986) xây dựng cây theo chiến lược **Tham lam (Greedy)** và **Đệ quy từ trên xuống (Top-Down)**:
 
-* **Bước 1 — Tính Loss và tín hiệu lỗi $\delta^{(2)}$ tại đầu ra:**
-  $$J = \frac{1}{2}(5 - 3)^2 = \frac{1}{2}(4) = 2$$
-  Đạo hàm của $J = \frac{1}{2}(\hat{y} - y)^2$ theo $\hat{y}$ là $\hat{y} - y = 3 - 5 = -2$. Vì $z^{(2)} = 3 > 0$ nên $\operatorname{ReLU}'(3) = 1$:
-  $$\delta^{(2)} = (\hat{y} - y) \cdot \operatorname{ReLU}'(z^{(2)}) = (-2) \times 1 = \mathbf{-2}$$
+```text
+HÀM XÂY_DỰNG_CÂY_ID3(Tập dữ liệu S, Tập thuộc tính A):
+    1. Kiểm tra điều kiện dừng (Tạo Nút lá):
+       - Nếu TẤT CẢ các mẫu trong S đều có CÙNG 1 NHÃN (Entropy = 0):
+            => Trả về Nút lá mang nhãn đó.
+       - Nếu Tập thuộc tính A RỖNG (đã dùng hết thuộc tính để chia):
+            => Trả về Nút lá mang NHÃN PHỔ BIẾN NHẤT trong S (bỏ phiếu đa số).
 
-* **Bước 2 — Tính gradient tầng 2: $\frac{\partial J}{\partial W^{(2)}}$ (Giải BT 4.20):**
-  Áp dụng $\nabla_{W^{(2)}} J = \delta^{(2)} \big(a^{(1)}\big)^T$ (cỡ $1\times 1$ nhân $1\times 2$ ra $1\times 2$, khớp với $W^{(2)}$):
-  $$\frac{\partial J}{\partial W^{(2)}} = (-2) \cdot \begin{bmatrix} 1 & 2 \end{bmatrix} = \mathbf{\begin{bmatrix} -2 & -4 \end{bmatrix}}$$
-  $\Rightarrow$ **Đáp án BT 4.20 là D ($[-2, -4]$).** *(Bẫy hay gặp: đảo dấu thành $y - \hat{y} = +2$ sẽ chọn nhầm A là $[2, 4]$!)*
+    2. Chọn thuộc tính tốt nhất để phân chia:
+       - Tính Entropy H(S) của nút hiện tại.
+       - Với mỗi thuộc tính x trong A:
+            Tính Entropy sau khi chia H(x, S) và Độ lợi thông tin G(x, S) = H(S) - H(x, S).
+       - Chọn thuộc tính x* có G(x*, S) LỚN NHẤT làm nút quyết định.
 
-* **Bước 3 — Truyền ngược tín hiệu lỗi về tầng ẩn $\delta^{(1)}$:**
-  Áp dụng $\delta^{(1)} = \big((W^{(2)})^T \delta^{(2)}\big) \odot \operatorname{ReLU}'(z^{(1)})$. Vì cả hai phần tử của $z^{(1)} = [1, 2]^T$ đều dương nên $\operatorname{ReLU}'(z^{(1)}) = [1, 1]^T$:
-  $$\delta^{(1)} = \begin{bmatrix} 1 \\ 1 \end{bmatrix}(-2) \odot \begin{bmatrix} 1 \\ 1 \end{bmatrix} = \begin{bmatrix} -2 \\ -2 \end{bmatrix}$$
-
-* **Bước 4 — Tính gradient tầng 1: $\frac{\partial J}{\partial W^{(1)}}$ (Giải BT 4.25):**
-  Áp dụng tích ngoài $\nabla_{W^{(1)}} J = \delta^{(1)} \big(a^{(0)}\big)^T = \delta^{(1)} x^T$ (cỡ $2\times 1$ nhân $1\times 2$ ra ma trận $2\times 2$, khớp đúng kích thước $W^{(1)}$):
-  $$\frac{\partial J}{\partial W^{(1)}} = \begin{bmatrix} -2 \\ -2 \end{bmatrix} \begin{bmatrix} 1 & 2 \end{bmatrix} = \begin{bmatrix} (-2)\cdot 1 & (-2)\cdot 2 \\ (-2)\cdot 1 & (-2)\cdot 2 \end{bmatrix} = \mathbf{\begin{bmatrix} -2 & -4 \\ -2 & -4 \end{bmatrix}}$$
-
----
-
-<a id="trac-nghiem"></a>
-## 5. Giải thích nhanh trọn bộ 20 câu Trắc nghiệm (BT 4.1 – BT 4.20)
-
-| Câu | Đáp án | Chốt ý đúng & Lý do loại bẫy |
-| :---: | :---: | :--- |
-| **4.1** | **B** | $x_1, \dots, x_m$ là **đầu vào** (khác trọng số $w_i$ và bias $b$). |
-| **4.2** | **C** | $w_i$ là **trọng số kết nối**, nhân với $x_i$ để điều chỉnh mức ảnh hưởng. |
-| **4.3** | **B** | Bias dùng để **dịch chuyển hàm kích hoạt** (ngưỡng kích hoạt) khỏi gốc $0$. |
-| **4.4** | **C** | **Input Layer** nhận dữ liệu trực tiếp từ bên ngoài. |
-| **4.5** | **C** | **Output Layer** tạo ra kết quả dự đoán cuối cùng. |
-| **4.6** | **A** | **Hidden Layer** nằm giữa tầng đầu vào và tầng đầu ra. |
-| **4.7** | **B** | Gọi là "tầng ẩn" vì giá trị trung gian **không quan sát trực tiếp** từ dữ liệu vào/ra. |
-| **4.8** | **B** | Vai trò chính của tầng ẩn là **trích xuất và học các đặc trưng** từ dữ liệu. |
-| **4.9** | **D** | `hidden_layer_sizes=(3, 2)` nghĩa là **2 tầng ẩn**, lần lượt có $3$ và $2$ nơ-ron. |
-| **4.10** | **A** | Dùng nhiều tầng ẩn (kèm kích hoạt phi tuyến) để **học quan hệ phi tuyến phức tạp hơn**. |
-| **4.11** | **D** | Nếu mọi tầng dùng $f(x) = x$ (tuyến tính), thêm tầng **không tăng khả năng biểu diễn phi tuyến**. |
-| **4.12** | **C** | $3$ đầu vào, $5$ nơ-ron, không bias $\Rightarrow 3 \times 5 = \mathbf{15}$ trọng số. |
-| **4.13** | **B** | **Forward propagation** tính đầu ra của mạng từ dữ liệu đầu vào. |
-| **4.14** | **A** | **Loss function** đo mức độ sai khác giữa dự đoán và giá trị thật. |
-| **4.15** | **B** | **Backpropagation** dùng để **tính gradient của hàm mất mát** theo tham số. |
-| **4.16** | **C** | Trong lan truyền ngược, tín hiệu sai số truyền theo hướng **Output $\to$ Input**. |
-| **4.17** | **A** | **Gradient Descent** cập nhật trọng số nhằm giảm hàm mất mát. |
-| **4.18** | **C** | Mục tiêu cuối cùng của quá trình huấn luyện mạng là **giảm giá trị hàm mất mát**. |
-| **4.19** | **C** | Mạng 2–2–1 với $x=[1,2]^T, W^{(1)}=I_2, W^{(2)}=[1,1]$ cho đầu ra $\hat{y} = \mathbf{3}$. |
-| **4.20** | **D** | Với $y=5, J=\frac{1}{2}(y-\hat{y})^2$, ta có $\delta^{(2)} = 3 - 5 = -2 \Rightarrow \frac{\partial J}{\partial W^{(2)}} = \mathbf{[-2, -4]}$. |
+    3. Phân nhánh đệ quy:
+       - Với mỗi giá trị v của thuộc tính x*:
+            Tạo tập con S_v gồm các mẫu trong S có giá trị thuộc tính x* = v.
+            Nếu S_v rỗng:
+                => Gắn Nút lá mang nhãn phổ biến nhất của S.
+            Ngược lại:
+                => Gọi đệ quy XÂY_DỰNG_CÂY_ID3(S_v, A \ {x*}) để tạo nhánh con.
+```
 
 ---
 
-<a id="van-dap"></a>
-## 6. Câu hỏi xoáy thi Vấn đáp & Bảng công thức chốt nhanh
+## 4. VÍ DỤ CHẠY TAY KINH ĐIỂN: BÀI TOÁN "PLAY TENNIS" (TỪ SLIDE BÀI GIẢNG)
 
-1. **Hỏi:** *Tại sao mạng nơ-ron nhiều tầng lại giải được bài toán XOR còn Perceptron đơn lẻ thì không?*
-   * **Trả lời:** Perceptron chỉ tạo 1 siêu phẳng tuyến tính duy nhất. MLP có tầng ẩn kết hợp hàm kích hoạt phi tuyến (như ReLU) giúp biến đổi không gian đầu vào thành biểu diễn mới tách tuyến tính được, tạo ra ranh giới quyết định phi tuyến từng khúc.
-2. **Hỏi:** *Backpropagation có phải là thuật toán cập nhật trọng số không?*
-   * **Trả lời:** **Không!** Backpropagation chỉ là thuật toán áp dụng quy tắc dây chuyền để **tính gradient** $\nabla_W J, \nabla_b J$ một cách hiệu quả. Việc **cập nhật trọng số** là nhiệm vụ của thuật toán tối ưu như Gradient Descent, SGD hay Adam.
-3. **Hỏi:** *Nếu trong lượt lan truyền xuôi, một nơ-ron ReLU có tiền kích hoạt $z_j = -3 < 0$, thì trong lượt lan truyền ngược điều gì xảy ra với nơ-ron đó?*
-   * **Trả lời:** Vì $z_j < 0$, đạo hàm $\operatorname{ReLU}'(z_j) = 0$. Khi nhân vào công thức $\delta$, tín hiệu lỗi truyền ngược qua nơ-ron này bị chặn về $0$ (đây cũng là nguyên nhân của hiện tượng *Dying ReLU* nếu nơ-ron luôn âm trên mọi mẫu).
+Cho tập dữ liệu $S$ gồm **$14$ ngày** với 4 thuộc tính (`outlook`, `temperature`, `humidity`, `wind`) và nhãn `play` gồm **$9$ ngày `yes`** và **$5$ ngày `no`**.
 
-### Bảng công thức cốt lõi Mục 3.4 – 3.6
+*(Ta tính theo công thức dùng logarit tự nhiên $\ln$ y hệt trong slide bài giảng để bạn dễ đối chiếu!)*
 
-| Nội dung | Công thức chuẩn (Vector cột) |
-| :--- | :--- |
-| **Số tham số 1 tầng Dense ($m \to h$)** | $m \times h$ (không bias) &nbsp;/&nbsp; $m \times h + h$ (có bias) |
-| **Hàm kích hoạt ReLU & Đạo hàm** | $\operatorname{ReLU}(z) = \max(0, z)$, &nbsp; $\operatorname{ReLU}'(z) = \mathbb{I}(z > 0)$ |
-| **Lan truyền xuôi (tầng $l$)** | $z^{(l)} = W^{(l)} a^{(l-1)} + b^{(l)}, \quad a^{(l)} = \phi_l(z^{(l)})$ |
-| **Lan truyền ngược — Tín hiệu lỗi** | $\delta^{(l)} = \big((W^{(l+1)})^T \delta^{(l+1)}\big) \odot \phi_l'(z^{(l)})$ |
-| **Lan truyền ngược — Gradient** | $\nabla_{W^{(l)}} J = \delta^{(l)} \big(a^{(l-1)}\big)^T, \quad \nabla_{b^{(l)}} J = \delta^{(l)}$ |
+### Bước 1: Tính Entropy tại Nút gốc (Root Node)
+Tập $S$ có $14$ mẫu ($9$ `yes`, $5$ `no`):
+$$
+H(S) = -\frac{5}{14}\ln\left(\frac{5}{14}\right) - \frac{9}{14}\ln\left(\frac{9}{14}\right) \approx -0.357(-1.030) - 0.643(-0.442) \approx \mathbf{0.65}
+$$
+*(Ghi chú: Nếu dùng $\log_2$, $H(S) \approx 0.940$).*
+
+### Bước 2: Thử chia theo thuộc tính `outlook` (gồm 3 giá trị: `sunny`, `overcast`, `rainy`)
+
+1. **Nhánh `outlook = sunny` ($5$ mẫu: ID 1, 2, 8, 9, 11):**
+   * Nhìn vào bảng trong slide: có **$3$ `no`** (ID 1, 2, 8) và **$2$ `yes`** (ID 9, 11).
+   * Entropy nhánh `sunny`:
+     $$H(S_{\text{sunny}}) = -\frac{3}{5}\ln\left(\frac{3}{5}\right) - \frac{2}{5}\ln\left(\frac{2}{5}\right) \approx \mathbf{0.673}$$
+
+2. **Nhánh `outlook = overcast` ($4$ mẫu):**
+   * Tất cả **$4$ mẫu đều là `yes`** ($0$ `no`) $\implies$ Tinh khiết $100\%$!
+   * Entropy nhánh `overcast`:
+     $$H(S_{\text{overcast}}) = -\frac{4}{4}\ln(1) - 0 = \mathbf{0}$$
+
+3. **Nhánh `outlook = rainy` ($5$ mẫu):**
+   * Có **$3$ `yes`** và **$2$ `no`**.
+   * Entropy nhánh `rainy`:
+     $$H(S_{\text{rainy}}) = -\frac{3}{5}\ln\left(\frac{3}{5}\right) - \frac{2}{5}\ln\left(\frac{2}{5}\right) \approx \mathbf{0.673}$$
+
+* **Tính Entropy sau khi chia theo `outlook`:**
+  $$H(\text{outlook}, S) = \frac{5}{14}(0.673) + \frac{4}{14}(0) + \frac{5}{14}(0.673) \approx \mathbf{0.481}$$
+* **Độ lợi thông tin của `outlook`:**
+  $$G(\text{outlook}, S) = 0.65 - 0.481 = \mathbf{0.169}$$
+
+### Bước 3: So sánh với 3 thuộc tính còn lại
+Làm hoàn toàn tương tự cho 3 thuộc tính còn lại, ta thu được:
+* $G(\text{outlook}, S) \approx \mathbf{0.169}$ **(Lớn nhất!)**
+* $G(\text{humidity}, S) \approx 0.105$
+* $G(\text{wind}, S) \approx 0.033$
+* $G(\text{temperature}, S) \approx 0.020$
+
+$\implies$ **Chốt chọn `outlook` làm Nút gốc (Root Node)!**
+
+### Bước 4: Đi tiếp vào nhánh con `outlook = sunny`
+* Nhánh `overcast` đã có $H = 0$ (toàn `yes`) $\implies$ Trở thành **Nút lá `yes`**, dừng lại!
+* Xét nhánh `sunny` gồm $5$ mẫu (ID 1, 2, 8, 9, 11):
+  * Quan sát bảng của slide cho nhánh `sunny`:
+    * Khi `humidity = high` (ID 1, 2, 8) $\implies$ cả $3$ mẫu đều là **`no`** ($H = 0$).
+    * Khi `humidity = normal` (ID 9, 11) $\implies$ cả $2$ mẫu đều là **`yes`** ($H = 0$).
+  * $\implies$ Thuộc tính `humidity` chia nhánh `sunny` tinh khiết $100\%$ ($H(\text{humidity}, S_{\text{sunny}}) = 0$, đạt Information Gain tối đa)!
+  * Do đó, dưới nhánh `sunny`, ta chọn nút **`humidity`** với 2 nút lá: `high -> no` và `normal -> yes`.
+* Làm tương tự với nhánh `rainy`, ta sẽ chọn nút **`wind`** với 2 nút lá: `strong -> no` và `weak -> yes`.
+
+**Cây quyết định hoàn chỉnh thu được:**
+```text
+                  [ outlook ]
+                 /     |     \
+           sunny   overcast   rainy
+            /          |         \
+     [ humidity ]    (yes)     [ wind ]
+      /      \                  /    \
+   high    normal           strong   weak
+    |         |               |        |
+  (no)      (yes)           (no)     (yes)
+```
+
+---
+
+## 5. VẤN ĐỀ OVERFITTING Ở CÂY QUYẾT ĐỊNH & KỸ THUẬT CẮT TỈA (PRUNING)
+
+### 5.1. Tại sao Cây quyết định rất dễ bị Overfitting?
+Nếu bạn cứ để thuật toán ID3 chạy tự do đến khi mọi nút lá đều tinh khiết $100\%$, cây sẽ mọc **cực kỳ sâu và rậm rạp**, thậm chí tạo ra những nút lá chỉ chứa đúng $1$ điểm dữ liệu nhiễu (outlier).
+$\implies$ Kết quả: **High Variance (Phương sai cao)** — Train Error $= 0\%$, nhưng đoán cực tệ trên dữ liệu mới (Overfitting)!
+
+### 5.2. Giải pháp: Cắt tỉa cây (Pruning)
+Để chống Overfitting cho Cây quyết định, ta có 2 cách:
+1. **Tiền cắt tỉa (Pre-pruning):** Đặt luật dừng sớm trong lúc đang mọc cây:
+   * Giới hạn **độ sâu tối đa** của cây (`max_depth`).
+   * Quy định **số lượng mẫu tối thiểu** trong một nút mới được phép chia tiếp (`min_samples_split`).
+   * Chỉ chia nếu Information Gain vượt qua một ngưỡng tối thiểu.
+2. **Hậu cắt tỉa (Post-pruning):** Cứ để cây mọc đầy đủ, sau đó duyệt từ dưới lá lên trên, cắt bỏ những nhánh con không giúp cải thiện sai số trên tập **Validation Set**.
+
+---
+
+## 6. HỌC KẾT HỢP (ENSEMBLE LEARNING): SỨC MẠNH CỦA TRÍ TUỆ TẬP THỂ
+
+### 6.1. Tư tưởng cốt lõi
+Nếu không dùng Học kết hợp, bạn phải mất rất nhiều công sức thử hàng loạt mô hình khác nhau, rồi tinh chỉnh siêu tham số (hyperparameter) để chọn ra **1 mô hình đơn lẻ** tốt nhất.
+
+**Tư tưởng của Học kết hợp (Ensemble Learning):** *"Một cây làm chẳng nên non, ba cây chụm lại nên hòn núi cao."*
+Thay vì dựa vào 1 mô hình duy nhất, ta **kết hợp nhiều mô hình "học yếu" (weak learners)** lại với nhau để tạo ra một **mô hình "học mạnh" (strong learner)** có độ chính xác cao hơn và ổn định hơn bất kỳ mô hình đơn lẻ nào!
+
+### 6.2. Hiểu sâu về Mô hình "Yếu" — Bias-Variance Tradeoff
+Trong bài giảng, các mô hình đơn lẻ bị coi là **"yếu"** thường mắc phải 1 trong 2 căn bệnh kinh điển:
+1. **High Bias (Độ chệch cao — Underfitting):** Mô hình quá đơn giản (ví dụ: một cây quyết định chỉ sâu $1$ tầng — *Decision Stump*), dự đoán sai lệch rất nhiều so với giá trị thực tế ngay cả trên tập huấn luyện.
+2. **High Variance (Phương sai cao — Overfitting):** Mô hình quá phức tạp (ví dụ: một cây quyết định mọc sâu không cắt tỉa), đoán đúng $100\%$ trên tập train nhưng cực kỳ nhạy cảm với dữ liệu mới (đoán kém trên tập test).
+
+$\implies$ Học kết hợp sinh ra để chữa 2 căn bệnh này:
+* **Bagging** chuyên trị **High Variance** (giảm Overfitting).
+* **Boosting** chuyên trị **High Bias** (giảm Underfitting, tăng mạnh độ chính xác).
+
+---
+
+## 7. KỸ THUẬT NỀN TẢNG: BOOTSTRAPPING (LẤY MẪU CÓ HOÀN LẠI)
+
+Trước khi hiểu Bagging, bạn bắt buộc phải hiểu **Bootstrapping**!
+
+### 7.1. Ẩn dụ bốc bóng trong giỏ (Từ Slide bài giảng)
+Giả sử bạn có một chiếc giỏ chứa $5$ quả bóng được đánh nhãn: `A, B, C, D, E`.
+Bạn thực hiện quy trình **Lấy mẫu có hoàn lại (Sampling with replacement)**:
+1. Nhắm mắt bốc ngẫu nhiên $1$ quả bóng (ví dụ được `C`), ghi lại nhãn `C`, sau đó **BỎ LẠI quả bóng `C` vào trong giỏ**.
+2. Tiếp tục bốc ngẫu nhiên quả thứ 2 (ví dụ được `D`), ghi lại rồi **BỎ LẠI vào giỏ**.
+3. Cứ lặp lại như vậy cho đến khi đủ kích thước mẫu mong muốn (ví dụ kích thước $12$):
+   $$\text{Kết quả mẫu Bootstrap: } \quad \text{C, D, E, E, A, B, C, B, A, E, A, D}$$
+
+### 7.2. Các bước chính của Bootstrap Method
+1. Sinh ra các mẫu con (**Bootstrap sampling**) ngẫu nhiên **có hoàn lại** kích thước $n$ từ tập dữ liệu ban đầu. *(Vì có hoàn lại nên một số mẫu sẽ xuất hiện nhiều lần, còn một số mẫu sẽ không xuất hiện lần nào — gọi là mẫu Out-of-Bag).*
+2. Tính các thông số thống kê đặc trưng (mean, standard deviation, confident interval...) hoặc huấn luyện mô hình trên từng mẫu con đó.
+3. Lặp lại Bước 1 và Bước 2 với số lần lớn (thường trên $1.000$ lần trong thống kê, hoặc $100\text{–}500$ lần trong Học máy).
+4. Tổng hợp các ước lượng thu được để đánh giá độ chính xác hoặc đưa ra dự đoán cuối cùng ổn định hơn.
+
+---
+
+## 8. BA ĐẠI TRỤ CỘT CỦA HỌC KẾT HỢP: BAGGING, BOOSTING VÀ STACKING
+
+### 8.1. Bagging (Bootstrap Aggregating)
+
+* **Cách hoạt động:**
+  1. Từ tập dữ liệu gốc, dùng kỹ thuật **Bootstrapping** tạo ra $M$ tập dữ liệu con khác nhau (`Sample 1`, `Sample 2`, ..., `Sample M`).
+  2. Xây dựng $M$ mô hình (**thường là CÙNG LOẠI**, ví dụ $100$ Cây quyết định) và huấn luyện chúng **ĐỘC LẬP và SONG SONG** với nhau trên từng tập con.
+  3. Khi có dữ liệu mới, cả $M$ mô hình cùng dự đoán rồi gộp kết quả lại:
+     * **Bài toán Phân lớp:** **Bỏ phiếu theo đa số (Majority Voting)** — lớp nào được nhiều mô hình chọn nhất thì thắng.
+     * **Bài toán Hồi quy:** Tính **trung bình cộng (Averaging)** các giá trị dự đoán.
+
+* **Thuật toán nổi tiếng nhất của Bagging:** **Random Forest (Rừng ngẫu nhiên)**!
+  * *Random Forest = Bagging + Cây quyết định + Chọn ngẫu nhiên tập con đặc trưng ở mỗi nút chia.* Nhờ sự ngẫu nhiên kép này, các cây trong rừng rất đa dạng, không bị giống nhau, giúp **giảm Phương sai (Variance / Overfitting) cực kỳ hiệu quả**!
+
+### 8.2. Boosting (Tăng cường tuần tự)
+
+* **Ẩn dụ trực quan:** Giống như một học sinh ôn thi qua nhiều vòng. Vòng 1 làm bài thi thử sai 5 câu $\rightarrow$ Vòng 2 thầy giáo **tô đỏ (tăng trọng số)** 5 câu làm sai đó để học sinh tập trung học kỹ hơn. Vòng 2 lại sai 2 câu khác $\rightarrow$ Vòng 3 lại tô đỏ 2 câu đó... Cứ thế, phiên bản sau ngày càng giỏi hơn phiên bản trước!
+
+* **Cách hoạt động:**
+  1. Xây dựng một chuỗi các mô hình (**thường là CÙNG LOẠI**, ví dụ các cây quyết định rất nông — *weak learners*) được huấn luyện **TUẦN TỰ (nối tiếp nhau)** chứ không song song.
+  2. Ban đầu, tất cả các mẫu dữ liệu có **trọng số bằng nhau**.
+  3. **Mỗi mô hình sau sẽ học cách sửa những lỗi sai (error) của mô hình trước** bằng cách cập nhật trọng số dữ liệu:
+     * Các mẫu mà mô hình trước **dự đoán ĐÚNG** $\implies$ giữ nguyên (hoặc giảm) trọng số.
+     * Các mẫu mà mô hình trước **dự đoán SAI** $\implies$ **TĂNG TRỌNG SỐ** lên để ép mô hình tiếp theo phải chú ý sửa sai bằng được!
+  4. Kết hợp dự đoán của chuỗi mô hình (hoặc lấy mô hình cải tiến cuối cùng trong chuỗi) để trả về kết quả vượt trội.
+
+* **Các thuật toán Boosting nổi tiếng nhất:** **AdaBoost**, **Gradient Boosting**, **XGBoost**, **LightGBM**, **CatBoost** (những "ông vua" thống trị các cuộc thi dữ liệu bảng trên Kaggle!).
+
+### 8.3. Stacking (Stacked Generalization — Xếp chồng)
+
+* **Ẩn dụ trực quan:** Một hội đồng gồm 3 chuyên gia **khác chuyên môn** (ví dụ: 1 bác sĩ Nội khoa, 1 bác sĩ Ngoại khoa, 1 bác sĩ Chẩn đoán hình ảnh) cùng độc lập chẩn đoán bệnh cho bệnh nhân. Sau đó, một **Vị Trưởng khoa (Meta-model / Supervisor model)** sẽ lắng nghe chẩn đoán của cả 3 người và **tự học cách kết hợp ý kiến của họ** (biết ai giỏi ca nào để tin tưởng hơn) nhằm đưa ra phán quyết cuối cùng!
+
+* **Cách hoạt động:**
+  1. **Tầng 1 (Base Models):** Xây dựng một số mô hình **thường là KHÁC LOẠI** (ví dụ: Model 1 là *Decision Tree*, Model 2 là *Logistic Regression*, Model 3 là *SVM*) và huấn luyện chúng **độc lập** trên tập dữ liệu.
+  2. **Tầng 2 (Meta-model / Supervisor Model):** Lấy **đầu ra dự đoán** của các mô hình Tầng 1 làm **đầu vào (features)** để huấn luyện một mô hình cấp cao gọi là **Meta-model**.
+  3. Meta-model sẽ tự động học cách kết hợp kết quả dự báo của các mô hình Tầng 1 một cách tối ưu nhất thay vì chỉ lấy trung bình hay bỏ phiếu đơn giản.
+
+---
+
+## 9. SO SÁNH TOÀN DIỆN: BAGGING VS. BOOSTING VS. STACKING
+
+| Tiêu chí so sánh | Bagging | Boosting | Stacking |
+| :--- | :--- | :--- | :--- |
+| **Loại mô hình thành phần** | Thường **CÙNG LOẠI** (homogeneous, vd: các Decision Tree sâu). | Thường **CÙNG LOẠI** (homogeneous, vd: các Decision Tree nông). | Thường **KHÁC LOẠI** (heterogeneous, vd: Tree + SVM + Logistic). |
+| **Cách thức huấn luyện** | **Độc lập và Song song** (tận dụng tốt đa nhân CPU). | **Tuần tự / Nối tiếp** (mô hình sau phụ thuộc lỗi của mô hình trước). | Các base model huấn luyện **độc lập**, sau đó huấn luyện **Meta-model**. |
+| **Dữ liệu huấn luyện** | Lấy mẫu **Bootstrap** (ngẫu nhiên có hoàn lại). | Dùng toàn bộ dữ liệu nhưng **cập nhật trọng số mẫu** (tăng trọng số mẫu đoán sai). | Base model học trên dữ liệu gốc; Meta-model học trên **kết quả dự đoán** của base model. |
+| **Cách kết hợp kết quả** | Bỏ phiếu đa số (Phân lớp) hoặc Trung bình cộng (Hồi quy). | Tổng có trọng số của chuỗi mô hình / Mô hình cuối cùng. | Dùng **Meta-model** học cách kết hợp tối ưu. |
+| **Mục tiêu giảm sai số** | Giảm **Variance** (chống Overfitting). | Giảm **Bias** (chống Underfitting, tăng độ chính xác). | Tối ưu hóa tổng thể cả Bias và Variance. |
+| **Ví dụ tiêu biểu** | Random Forest | AdaBoost, Gradient Boosting, XGBoost | StackingClassifier (Tree + SVM + Logistic $\to$ Meta) |
+
+---
+
+## 10. CÀI ĐẶT DECISION TREE & ENSEMBLE LEARNING BẰNG PYTHON
+
+```python
+from sklearn.datasets import load_breast_cancer
+from sklearn.model_selection import train_test_split
+from sklearn.tree import DecisionTreeClassifier
+from sklearn.ensemble import (
+    RandomForestClassifier,
+    AdaBoostClassifier,
+    StackingClassifier
+)
+from sklearn.linear_model import LogisticRegression
+from sklearn.svm import SVC
+from sklearn.metrics import accuracy_score
+
+# 1. Tải dữ liệu thực tế (Phân loại ung thư vú: Ác tính / Lành tính)
+data = load_breast_cancer()
+X_train, X_test, y_train, y_test = train_test_split(
+    data.data, data.target, test_size=0.2, random_state=42
+)
+
+# 2. Mô hình đơn lẻ: Cây quyết định ID3 (dùng tiêu chí 'entropy')
+dt = DecisionTreeClassifier(criterion='entropy', max_depth=4, random_state=42)
+dt.fit(X_train, y_train)
+print(f"1. Decision Tree (ID3 đơn lẻ)  | Accuracy = {accuracy_score(y_test, dt.predict(X_test))*100:.2f}%")
+
+# 3. Bagging: Random Forest (100 cây chạy song song)
+rf = RandomForestClassifier(n_estimators=100, random_state=42)
+rf.fit(X_train, y_train)
+print(f"2. Bagging (Random Forest)     | Accuracy = {accuracy_score(y_test, rf.predict(X_test))*100:.2f}%")
+
+# 4. Boosting: AdaBoost (50 cây yếu học sửa lỗi tuần tự)
+ada = AdaBoostClassifier(n_estimators=50, random_state=42)
+ada.fit(X_train, y_train)
+print(f"3. Boosting (AdaBoost)         | Accuracy = {accuracy_score(y_test, ada.predict(X_test))*100:.2f}%")
+
+# 5. Stacking: Kết hợp 3 mô hình khác loại + Meta-model là Logistic Regression
+base_models = [
+    ('dt', DecisionTreeClassifier(max_depth=4, random_state=42)),
+    ('rf', RandomForestClassifier(n_estimators=50, random_state=42)),
+    ('svm', SVC(probability=True, random_state=42))
+]
+stacking = StackingClassifier(
+    estimators=base_models,
+    final_estimator=LogisticRegression()
+)
+stacking.fit(X_train, y_train)
+print(f"4. Stacking (DT + RF + SVM)    | Accuracy = {accuracy_score(y_test, stacking.predict(X_test))*100:.2f}%")
+```
+
+---
+
+## 11. CÂU HỎI TRẮC NGHIỆM & TỰ LUẬN ÔN TẬP CHƯƠNG 4
+
+**Câu 4.1:** Trong thuật toán ID3 xây dựng Cây quyết định, giá trị **Entropy $H(S)$ bằng $0$** khi nào?
+* A. Khi số lượng mẫu của các lớp trong $S$ bằng nhau tuyệt đối.
+* **B. Khi tất cả các mẫu trong tập $S$ đều thuộc cùng một lớp duy nhất (tinh khiết $100\%$).**
+* C. Khi tập dữ liệu $S$ có quá nhiều thuộc tính.
+* D. Khi cây đạt độ sâu tối đa.
+* **Giải thích:** Entropy đo độ hỗn loạn. Khi mọi mẫu đều thuộc 1 lớp ($p_1 = 1$, các $p_i$ khác $= 0$), ta có $H(S) = -1 \cdot \log(1) = 0$.
+
+**Câu 4.2:** Thuật toán ID3 chọn thuộc tính để phân nhánh tại mỗi nút dựa trên tiêu chí nào?
+* A. Chọn thuộc tính có Entropy sau khi chia lớn nhất.
+* **B. Chọn thuộc tính có Độ lợi thông tin (Information Gain) lớn nhất.**
+* C. Chọn ngẫu nhiên một thuộc tính.
+* D. Chọn thuộc tính có ít giá trị nhất.
+* **Giải thích:** ID3 tìm thuộc tính làm giảm độ hỗn loạn nhiều nhất, tức là $G(x, S) = H(S) - H(x, S)$ lớn nhất.
+
+**Câu 4.3:** Bản chất của kỹ thuật **Bootstrapping** trong Học kết hợp là gì?
+* A. Chia tập dữ liệu thành $k$ phần không giao nhau.
+* B. Loại bỏ các điểm dữ liệu nhiễu.
+* **C. Lấy mẫu ngẫu nhiên có hoàn lại (sampling with replacement) từ tập dữ liệu ban đầu.**
+* D. Tăng trọng số cho các mẫu dự đoán sai.
+* **Giải thích:** Bootstrapping bốc ngẫu nhiên từng mẫu rồi bỏ lại vào giỏ trước khi bốc tiếp, tạo ra các tập con mới có cùng kích thước với tập gốc.
+
+**Câu 4.4:** Điểm khác biệt cốt lõi nhất giữa **Bagging** và **Boosting** là gì?
+* A. Bagging dùng mô hình khác loại, Boosting dùng mô hình cùng loại.
+* **B. Bagging huấn luyện các mô hình độc lập và song song trên mẫu Bootstrap; Boosting huấn luyện tuần tự, mô hình sau tập trung sửa lỗi sai của mô hình trước.**
+* C. Bagging chỉ dùng cho Hồi quy, Boosting chỉ dùng cho Phân lớp.
+* D. Bagging làm tăng Variance, Boosting làm tăng Bias.
+* **Giải thích:** Bagging chạy song song để giảm Variance; Boosting chạy tuần tự và tăng trọng số mẫu sai để giảm Bias.
+
+**Câu 4.5:** Trong mô hình học kết hợp **Stacking**, vai trò của **Meta-model (Supervisor model)** là gì?
+* A. Tạo ra các mẫu Bootstrap cho các mô hình con.
+* B. Tăng trọng số cho các mẫu bị dự đoán sai.
+* **C. Học cách kết hợp kết quả dự báo của các mô hình độc lập ở tầng dưới một cách tối ưu nhất.**
+* D. Cắt tỉa các nhánh thừa của Cây quyết định.
+* **Giải thích:** Meta-model nhận đầu ra của các base model (thường khác loại) làm đầu vào để học cách tổng hợp phán quyết cuối cùng.
+
+**Câu 4.6 (Tự luận):** Vì sao nói Học kết hợp có thể khắc phục nhược điểm của các mô hình đơn lẻ ("yếu")?
+* **Gợi ý trả lời:** Các mô hình đơn lẻ thường gặp hiện tượng *High Bias* (dự đoán sai lệch nhiều, Underfitting) hoặc *High Variance* (đoán tốt trên tập train nhưng kém trên tập test, Overfitting). Bằng cách kết hợp nhiều mô hình yếu:
+  * **Bagging** (như Random Forest) lấy trung bình/bỏ phiếu từ nhiều mô hình độc lập giúp triệt tiêu sự dao động ngẫu nhiên $\implies$ giảm mạnh **Variance**.
+  * **Boosting** (như AdaBoost) huấn luyện tuần tự, tăng trọng số các mẫu đoán sai để mô hình sau sửa lỗi cho mô hình trước $\implies$ giảm mạnh **Bias**.
+  * **Stacking** kết hợp sức mạnh của nhiều loại thuật toán khác nhau thông qua Meta-model $\implies$ nâng cao hiệu năng tổng thể vượt trội so với từng mô hình riêng lẻ.

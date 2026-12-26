@@ -119,7 +119,7 @@ function lessonPanel(ch, sections, questions, id) {
       "</tbody></table></div>"
     : "";
   const key = ch + "/" + s.id;
-  const book = s.book && Logistic.lesson(s);
+  const book = s.book && Book.lesson(ch,s);
   const article =
     '<article class="lesson panel' + (book ? ' lr-book' : '') + '" id="' +
     attr(s.id) +
@@ -180,7 +180,7 @@ function lessonPanel(ch, sections, questions, id) {
     "</div></article>";
   return (
     '<div class="reader-layout' + (book ? ' lr-layout' : '') + '">' +
-    article + (book ? Logistic.toc(s, sections) + '</div>' :
+    article + (book ? Book.toc(ch,s, sections) + '</div>' :
     '<details class="toc panel" ' +
     (matchMedia("(min-width:1280px)").matches ? "open" : "") +
     "><summary>Trong chương này</summary>" +
@@ -269,7 +269,7 @@ function practicePanel(ch, items, id) {
           "</span></span>" +
           svg("chevron-down") +
           '</summary><div class="practice-body">' +
-          (p.tutorial ? Logistic.practice(p) :
+          (p.tutorial ? Book.practice(ch,p) :
           '<details class="hint"><summary>Gợi ý bắt đầu</summary><p>' +
           rich(p.hint) +
           '</p></details><details class="solution"><summary>Hiện lời giải</summary><ol>' +
@@ -310,7 +310,7 @@ function wireLessons(ch, section) {
   const iris=main.querySelector("[data-iris]");
   if(iris) Logistic.bindIris(iris, COURSE[ch].practice.find(p=>p.fitted).fitted);
   studyBindings(main);
-  if (main.querySelector(".lr-layout")) Logistic.bindToc();
+  if (main.querySelector(".lr-layout")) Book.bindToc();
   bindSlides(ch,section);
   bindPCA();
   const mark = document.getElementById("markLesson");

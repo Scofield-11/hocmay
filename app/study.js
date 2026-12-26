@@ -12,7 +12,7 @@ const glossaryButton = '<button type="button" class="soft" data-glossary>Tra ký
 const deepLink = (ch, id, i) => route(ch, "ly-thuyet", id) + "/" + parts[i];
 const sectionOf = (ch, id) => COURSE[ch].theory.find(s => s.id === id);
 function loadStudy(ch) {
-  return Promise.all([...(ch===5?[script("app/logistic.js")]:[]),loadPart(ch,"theory"),loadPart(ch,"guide"),
+  return Promise.all([...([5,7].includes(ch)?[script("app/book.js"),...(ch===5?[script("app/logistic.js")]:[])]:[]),loadPart(ch,"theory"),loadPart(ch,"guide"),
     script(`app/explain-${ch < 5 ? "14" : "58"}.js`), script("app/explainer.js"), script("content/terms.js"), script("app/diagrams.js")]);
 }
 function reading(ch,s,i) {

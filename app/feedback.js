@@ -41,24 +41,31 @@ function feedback(ch,q,choice,reviewTools) {
   const topic=guide.lessons[q.topic], extra=Object.entries(guide.notes[q.id]||{});
   const illustration=["7.10","7.14"].includes(q.id)?ringSplit():
     answerFigures[q.id]?drawing(answerFigures[q.id],q.id):"";
+  const ensembleReading = {
+    bootstrap: "Theo dõi một dòng gốc qua từng lượt rút. Ghi lại nó xuất hiện bao nhiêu lần, rồi xem câu hỏi đang đếm số lượt hay số dòng khác nhau.",
+    "ket-hop": "Theo dõi cách từng máy học và cách các dự báo được gộp. Với bagging, cùng một đầu vào mới sẽ đi qua tất cả các máy đã học riêng.",
+    rung: "Phân biệt lúc trồng một cây, lúc chọn cột ở một nút và lúc gộp dự báo. Khi đề hỏi OOB, hãy chọn một dòng rồi lọc các cây chưa học dòng đó.",
+    ada: "Đứng ở đầu một vòng học. Trọng số dòng quyết định cây nào được chọn. Sau đó lỗi của cây quyết định sức nặng lá phiếu và cách chia trọng số cho vòng sau.",
+    "gradient-boost": "Viết dự báo hiện tại trước. Cây mới học một mức sửa từ hướng giảm mất mát. Cộng phần sửa vào điểm cũ rồi mới đọc dự báo của tổ hợp."
+  };
   const partsList=tutorial?[
-    ["read","Đọc đề và tính thử",Logistic.blocks([tutorial.lead,["math",tutorial.eq],tutorial.why])+
-      (tutorial.pic==="-"?"":Logistic.blocks([["plot",tutorial.pic]]))+
+    ["read","Đọc đề và tính thử",Book.blocks([tutorial.lead,["ask","Xem phép tính chi tiết",["math",tutorial.eq],tutorial.why]])+
+      (tutorial.pic==="-"?"":Book.blocks([["plot",tutorial.pic]]))+
       `<p class="worked-answer">${rich(work)}</p>`+
       (guide.checks[q.id]?checkTable(guide.checks[q.id]):""),true],
     ["compare","Đối chiếu từng phương án",`<ul class="reasons">${comparison}</ul>
       <a class="soft" href="${route(owner,"ly-thuyet",q.topic)}">${svg("book-open")}Ôn lại mục lý thuyết</a>`+
-      Logistic.blocks([["oral",tutorial.question,tutorial.reply]]),true],
+      Book.blocks([["oral",tutorial.question,tutorial.reply]]),true],
     ["variant","Thử đổi dữ kiện",`<small>Câu bổ sung · Tự biên soạn</small><p>${rich(ask)}</p>
       <details class="hint"><summary>Xem cách giải</summary><p>${rich(solution)}</p></details>`,true],
-    ["calc","Cách kiểm tra khác",`<p>${rich(read)}</p>${extra.map(([l,note])=>`<p><b>${l}.</b> ${rich(note)}</p>`).join("")}`],
+    ["calc","Ghi chú và cách kiểm tra khác",`<p>${rich(read)}</p>${extra.map(([l,note])=>`<p><b>${l}.</b> ${rich(note)}</p>`).join("")}`],
     ["base","Công thức và nguồn gốc",`<p>${rich(section.condition)}</p>${section.formula.split(/,\\q+uad\s*/).map(t=>math(t,true)).join("")}
       <p>${rich(section.example)}</p>${studySources(owner,section)}
       <a class="soft" href="${deepLink(owner,q.topic,1)}">${svg("book-open")}Xem cách lập công thức</a>`],
     ["simulation","Thử trên đồ thị",`<p>${rich(window.EXPLAINERS[q.topic].simPrompt)}</p><div data-lab="${q.topic}"></div>`],
-    ["oral","Vấn đáp thêm",Logistic.blocks([["oral",tutorial.more,tutorial.answer]])]
+    ["oral","Vấn đáp thêm",Book.blocks([["oral",tutorial.more,tutorial.answer]])]
   ]:[
-    ["read","Kiểm chứng từng bước",`<p class="worked-answer">${rich(work)}</p>
+    ["read","Kiểm chứng từng bước",`${owner===7?`<p>${esc(ensembleReading[q.topic])}</p>`:""}<p class="worked-answer">${rich(work)}</p>
       ${guide.checks[q.id]?checkTable(guide.checks[q.id]):""}
       ${illustration}`,true],
     ["compare","Đối chiếu từng phương án",`<ul class="reasons">${comparison}</ul><a class="soft" href="${route(owner,"ly-thuyet",q.topic)}">${svg("book-open")}Ôn lại mục lý thuyết</a>`,true],

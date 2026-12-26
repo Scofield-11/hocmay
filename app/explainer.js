@@ -1792,8 +1792,8 @@ const SIMULATORS = {
         ["Sàn tối thiểu khi B→∞", rho.toFixed(2)],
       ]);
       el.querySelector("#inEns").textContent =
-        rho >= 0.95
-          ? "ρ ≈ 1 (Các cây giống hệt bản sao của nhau): Dù trồng 50 cây thì thanh phương sai chẳng giảm được chút nào! Hội đồng chỉ mạnh khi các thành viên ĐA DẠNG (ρ thấp)."
+        rho === 1
+          ? "ρ = 1 (Các cây giống hệt bản sao của nhau): Dù trồng 50 cây thì thanh phương sai chẳng giảm được chút nào! Hội đồng chỉ mạnh khi các thành viên ĐA DẠNG (ρ thấp)."
           : "Tăng B giúp gọt sạch phần xanh lá (1−ρ)/B, còn giảm ρ (như Random Forest bốc ngẫu nhiên đặc trưng) giúp hạ thấp cả phần sàn màu cam!";
     }
     sb.oninput = sr.oninput = draw;

@@ -1,6 +1,11 @@
 # Sổ biên soạn giáo trình Học máy
 
-Cập nhật ngày 22/12/2026. Sổ ghi những gì đã biên soạn và kiểm tra trong kho. Trình duyệt lưu tiến độ học ở `hocmay.course.v1` và không ghi vào tệp này. Xem [bản giao việc](prompt-nang-cap-hoc-may.md), [bản đồ nguồn](ban-do-nguon.md) và [cách kiểm toán](kiem-toan.md).
+Cập nhật ngày 26/12/2026. Sổ ghi những gì đã biên soạn và kiểm tra trong kho. Trình duyệt lưu tiến độ học ở `hocmay.course.v1` và không ghi vào tệp này. Xem [bản giao việc](prompt-nang-cap-hoc-may.md), [bản đồ nguồn](ban-do-nguon.md) và [cách kiểm toán](kiem-toan.md).
+
+## Logistic và học kết hợp · 26/12/2026
+
+- Viết lại hai bài Logistic và năm bài học kết hợp theo trình tự huấn luyện, dự báo và ra quyết định. Mỗi bài có tình huống, ví dụ theo từng dòng dữ liệu, mô phỏng và câu hỏi tự kiểm tra. Phần thực hành Iris mở bằng hướng dẫn đọc kết quả và cho phép mở từng chặng mã.
+- Tạo lại chỉ mục tìm kiếm. Kiểm toán dữ liệu bằng `node tools/audit.cjs` đạt. Mở nhanh bảy bài và phần thực hành Iris trên Edge. Kiểm toán mở rộng `node tools/audit-study.cjs` dừng ở liên kết `../van_dap/README.md` do thiếu tệp đích.
 
 ## Tài liệu tóm tắt và bài lập trình vấn đáp · 22/12/2026
 

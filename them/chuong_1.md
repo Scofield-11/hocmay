@@ -1,571 +1,557 @@
-# Cẩm nang Trắc nghiệm & Vấn đáp Chuyên sâu — Chương 1: Giới thiệu về Học máy
+# CHƯƠNG 1: GIỚI THIỆU VỀ HỌC MÁY (MACHINE LEARNING) — CẨM NANG SIÊU CHI TIẾT
 
-> **Cách xem đẹp nhất trong VS Code:** Nhấn `Ctrl + Shift + V` (Windows/Linux) hoặc `Cmd + Shift + V` (macOS) để mở chế độ **Markdown Preview** hiển thị trọn vẹn công thức toán LaTeX và bảng biểu.
->
-> **Phạm vi:** Toàn bộ **20 câu trắc nghiệm Chương 1 (BT 1.1 – BT 1.20)** theo *Bài tập Học máy v6* (ĐH Thủy Lợi), đối chiếu chính xác khóa đáp án trang 38–39. Mỗi câu đều có: **Phân tích chuyên sâu đáp án đúng**, **Giải phẫu toàn bộ phương án sai**, **Ví dụ minh họa / Tính tay**, và **Câu hỏi xoáy thi vấn đáp**.
+## MỤC LỤC CHƯƠNG 1
 
----
-
-## Bảng tra nhanh Đáp án Chương 1 (20 câu)
-
-| Câu | Đáp án | Chủ đề cốt lõi | Câu | Đáp án | Chủ đề cốt lõi |
-| :---: | :---: | :--- | :---: | :---: | :--- |
-| **1.1** | **C** | Định nghĩa học máy của Tom Mitchell ($T, E, P$) | **1.11** | **B** | Hiện tượng quá khớp (Overfitting) |
-| **1.2** | **C** | Hồi quy (Regression) — đầu ra số thực liên tục | **1.12** | **C** | Nhận diện thuật toán Học có giám sát |
-| **1.3** | **B** | Cấu trúc dữ liệu Học có giám sát $(x_i, y_i)$ | **1.13** | **B** | Học bán giám sát (Semi-supervised Learning) |
-| **1.4** | **C** | Bản chất Học không giám sát (Unsupervised) | **1.14** | **C** | Tích vô hướng (Dot product) & hình học góc |
-| **1.5** | **C** | K-means thuộc Không giám sát — Phân cụm | **1.15** | **B** | Chuẩn $L_2$ (Độ dài Euclid) |
-| **1.6** | **B** | Định lý Bayes & Xác suất hậu nghiệm | **1.16** | **C** | Đọc xác suất có điều kiện $P(\text{"mua"} \mid \text{Spam})$ |
-| **1.7** | **C** | Tốc độ học $\eta$ trong Gradient Descent | **1.17** | **C** | Phân biệt ứng dụng Học máy vs Thủ công |
-| **1.8** | **C** | Hàm mất mát MSE cho bài toán Hồi quy | **1.18** | **B** | Tác động khi tốc độ học $\eta$ quá lớn |
-| **1.9** | **B** | Làm mượt Laplace (Laplace smoothing) | **1.19** | **B** | Mục tiêu của Giảm chiều dữ liệu |
-| **1.10** | **A** | Kích thước ma trận dữ liệu $X \in \mathbb{R}^{m \times n}$ | **1.20** | **C** | Bản chất & giả định của Naive Bayes |
+1. [Bức tranh tổng quan: Học máy là gì và tại sao nó thay đổi thế giới?](#1-bức-tranh-tổng-quan-học-máy-là-gì-và-tại-sao-nó-thay-đổi-thế-giới)
+2. [Phân loại 4 phương thức Học máy (Kèm ví dụ & Ẩn dụ trực quan)](#2-phân-loại-4-phương-thức-học-máy)
+3. [Quy trình thực chiến của một bài toán Học máy (Train - Validation - Test)](#3-quy-trình-thực-chiến-của-một-bài-toán-học-máy)
+4. [Các khái niệm cốt lõi — Xương sống của mọi thuật toán](#4-các-khái-niệm-cốt-lõi--xương-sống-của-mọi-thuật-toán)
+5. [Xác suất & Thuật toán Naive Bayes (Kèm ví dụ lọc Spam chạy tay)](#5-xác-suất--thuật-toán-naive-bayes)
+6. [Toán học nền tảng cho Học máy (Đại số tuyến tính dễ hiểu)](#6-toán-học-nền-tảng-cho-học-máy-đại-số-tuyến-tính-dễ-hiểu)
+7. [Công cụ lập trình Python cho Học máy (Kèm code NumPy minh họa)](#7-công-cụ-lập-trình-python-cho-học-máy)
+8. [Giải chi tiết 20 câu hỏi trắc nghiệm Chương 1](#8-giải-chi-tiết-20-câu-hỏi-trắc-nghiệm-chương-1)
 
 ---
 
-## Câu 1.1
+## 1. BỨC TRANH TỔNG QUAN: HỌC MÁY LÀ GÌ VÀ TẠI SAO NÓ THAY ĐỔI THẾ GIỚI?
 
-> **Đề bài:** Theo Tom Mitchell, một chương trình được xem là “học” nếu nó cải thiện hiệu năng nhờ vào:
-> - A. Tăng số lượng lõi CPU.
-> - B. Tăng dung lượng RAM.
-> - **C. Kinh nghiệm $E$ thu thập từ dữ liệu.**
-> - D. Được lập trình thêm các câu lệnh if-else.
+### 1.1. Phân biệt nhanh: AI, Machine Learning và Deep Learning
 
-**Đáp án đúng: C**
+Nhiều người thường dùng lẫn lộn 3 thuật ngữ này. Hãy hình dung chúng như **3 vòng tròn đồng tâm** lồng vào nhau:
 
-### 1. Lý thuyết chuyên sâu về đáp án đúng (C)
-Năm 1997, nhà khoa học máy tính **Tom Mitchell** đưa ra định nghĩa kinh điển và chặt chẽ nhất về Học máy (Machine Learning):
-> *"Một chương trình máy tính được gọi là học từ **kinh nghiệm $E$** đối với một lớp **nhiệm vụ $T$** và **thước đo hiệu năng $P$**, nếu hiệu năng của nó trên các nhiệm vụ thuộc $T$, đo bằng $P$, **được cải thiện theo kinh nghiệm $E$**."*
+* **Trí tuệ nhân tạo (AI - Artificial Intelligence)** là vòng tròn **lớn nhất**: Mọi kỹ thuật giúp máy tính bắt chước trí thông minh của con người (kể cả những hệ thống viết toàn lệnh `if-else` cứng nhắc từ thập niên 1950).
+* **Học máy (ML - Machine Learning)** nằm **bên trong AI**: Là tập con của AI, nơi máy tính **tự rút ra quy luật từ dữ liệu** mà không cần con người viết sẵn từng câu lệnh `if-else`.
+* **Học sâu (DL - Deep Learning)** nằm **bên trong ML**: Là tập con của ML, sử dụng các **Mạng nơ-ron nhân tạo nhiều tầng (Deep Neural Networks)** mô phỏng não bộ người để xử lý dữ liệu siêu phức tạp như ảnh, âm thanh, ngôn ngữ (ví dụ: ChatGPT, nhận diện khuôn mặt).
 
-Để khẳng định một hệ thống thực sự là Học máy, bạn **bắt buộc phải chỉ rõ được đủ bộ ba $(T, E, P)$**:
-1. **Nhiệm vụ $T$ (Task):** Việc hệ thống cần thực hiện (ví dụ: nhận dạng chữ số viết tay $0$–$9$, lọc email rác, dự đoán giá nhà, chơi cờ vây).
-2. **Kinh nghiệm $E$ (Experience):** Tập dữ liệu lịch sử hoặc các lượt tương tác mà hệ thống dùng để rút kinh nghiệm và tự điều chỉnh các tham số bên trong $\theta$ của mô hình $f_\theta(x)$.
-3. **Thước đo hiệu năng $P$ (Performance measure):** Con số định lượng dùng để chấm điểm mức độ hoàn thành nhiệm vụ $T$ trên **dữ liệu mới chưa từng gặp** (ví dụ: tỷ lệ đoán đúng Accuracy, Precision/Recall, sai số MSE, hoặc tỷ lệ thắng ván cờ).
+### 1.2. Định nghĩa kinh điển của Tom Mitchell (1997)
 
-**Mô hình hóa toán học:**
-$$\hat{y} = f_\theta(x), \qquad \hat{R}(f) = \frac{1}{N}\sum_{i=1}^N \ell(f_\theta(x_i), y_i)$$
-Trong đó $\ell(\cdot)$ là hàm mất mát chấm lỗi trên từng mẫu. Quá trình "học" thực chất là dùng kinh nghiệm $E$ để tự động cập nhật bộ tham số $\theta$ sao cho rủi ro lỗi giảm dần và thước đo $P$ trên dữ liệu mới tăng lên.
+Để định nghĩa một cách khoa học thế nào là "máy đang học", giáo sư Tom Mitchell đã đưa ra bộ ba $(T, P, E)$ nổi tiếng:
 
-**Ví dụ minh họa bộ ba $(T, E, P)$:**
-* *Bài toán nhận dạng chữ số viết tay:* $T$ = gán nhãn $0$–$9$ cho ảnh chữ số; $E$ = kho $60.000$ ảnh chữ viết tay đã có nhãn chuẩn; $P$ = tỷ lệ đoán đúng trên $10.000$ ảnh của người viết mới. Khi tăng $E$ từ $100$ ảnh lên $50.000$ ảnh, $P$ tăng từ $65\%$ lên $98\%$ $\Rightarrow$ hệ thống đã **học**.
-* *Bài toán lọc thư rác:* $T$ = phân loại email vào hộp thư đến hoặc thư rác; $E$ = các email người dùng đã gắn cờ Spam/Không phải Spam; $P$ = tỷ lệ phân loại đúng (hoặc F1-score) trên các email mới gửi tới.
+> *"Một chương trình máy tính được xem là **học** từ kinh nghiệm $E$ đối với một lớp các nhiệm vụ $T$ và thước đo hiệu năng $P$, nếu hiệu năng của nó ở các nhiệm vụ trong $T$, được đo bằng $P$, được cải thiện nhờ kinh nghiệm $E$."*
 
-### 2. Giải phẫu chi tiết các phương án SAI
-* **A. Tăng số lượng lõi CPU (Sai):** Nâng cấp CPU chỉ làm **tốc độ tính toán nhanh hơn** (giảm thời gian chạy chương trình), hoàn toàn không thay đổi quy tắc dự đoán hay làm cải thiện chất lượng $P$ trên nhiệm vụ $T$.
-* **B. Tăng dung lượng RAM (Sai):** RAM lớn giúp máy tính chứa được nhiều dữ liệu hơn trong bộ nhớ tạm để tránh tràn bộ nhớ, nhưng bản thân việc cắm thêm RAM không phải là quá trình học từ dữ liệu.
-* **D. Được lập trình thêm các câu lệnh if-else (Sai):** Đây là **lập trình truyền thống (Rule-based / Traditional Programming)** — con người tự nghĩ luật cứng rồi gõ vào máy. Trong trường hợp này, *con người* là người học và sửa code, chứ *máy tính* không tự cải thiện hiệu năng nhờ kinh nghiệm $E$.
+Hãy phân tích bộ ba $(T, P, E)$ qua **3 ví dụ thực tế** để thấy nó cực kỳ dễ hiểu:
 
-### 3. Câu hỏi xoáy khi thi vấn đáp
-* *Hỏi:* Nếu tôi chạy một mô hình học máy trên tập huấn luyện và thấy Accuracy đạt $100\%$, có chắc chắn nó đã học tốt theo định nghĩa Tom Mitchell không?
-* *Trả lời chốt:* Chưa chắc! Thước đo $P$ phải đánh giá khả năng **tổng quát hóa trên dữ liệu mới chưa từng gặp** (tập kiểm tra). Nếu chỉ đúng $100\%$ trên dữ liệu cũ thì có thể máy chỉ đang "học thuộc lòng" (Overfitting) chứ chưa thực sự rút ra quy luật.
+1. **Ví dụ 1: Hệ thống lọc Email Rác (Spam Filter)**
+   * **Nhiệm vụ ($T$):** Phân loại một email mới đến là *Spam* (thư rác) hay *Ham* (thư bình thường).
+   * **Kinh nghiệm ($E$):** Hàng trăm nghìn email trong quá khứ đã được người dùng đánh dấu sẵn đâu là Spam, đâu là Ham.
+   * **Thước đo hiệu năng ($P$):** Tỷ lệ phần trăm email được phân loại chính xác (Accuracy).
+   * *Sự cải thiện:* Ban đầu máy đoán bừa (đúng $50\%$). Sau khi đọc $100.000$ email ($E$), máy nhận ra email nào có chữ `"trúng thưởng 1 tỷ"`, `"click ngay"` thường là Spam, giúp tỷ lệ đoán đúng ($P$) tăng lên $99\%$.
 
----
+2. **Ví dụ 2: Chương trình chơi Cờ Vua / Cờ Vây (AlphaGo)**
+   * **Nhiệm vụ ($T$):** Chơi cờ và giành chiến thắng.
+   * **Kinh nghiệm ($E$):** Tự chơi hàng triệu ván cờ với chính nó (self-play) và học từ kỳ phổ của các đại kiện tướng.
+   * **Thước đo hiệu năng ($P$):** Tỷ lệ thắng khi thi đấu với các đối thủ khác.
 
-## Câu 1.2
+3. **Ví dụ 3: Hệ thống gợi ý phim (Netflix / TikTok)**
+   * **Nhiệm vụ ($T$):** Gợi ý video/phim mà người dùng muốn xem tiếp theo.
+   * **Kinh nghiệm ($E$):** Lịch sử xem, thời gian dừng lại xem, lượt thích/bỏ qua của hàng triệu người dùng.
+   * **Thước đo hiệu năng ($P$):** Tỷ lệ người dùng nhấn vào xem (Click-Through Rate) và tổng thời gian xem.
 
-> **Đề bài:** Bài toán dự đoán giá cổ phiếu (một con số cụ thể) thuộc loại nào trong học có giám sát?
-> - A. Phân loại nhị phân.
-> - B. Phân loại đa lớp.
-> - **C. Hồi quy.**
-> - D. Phân cụm.
+### 1.3. Sự khác biệt cốt lõi: Lập trình truyền thống vs. Học máy
 
-**Đáp án đúng: C**
+Hãy tưởng tượng bạn muốn viết một phần mềm **nhận diện bức ảnh có chứa con Mèo hay không**.
 
-### 1. Lý thuyết chuyên sâu về đáp án đúng (C)
-Trong **Học có giám sát (Supervised Learning)**, dữ liệu huấn luyện có kèm cột đáp án mục tiêu $y$. Dựa vào **kiểu dữ liệu và bản chất toán học của $y$**, ta chia làm 2 nhánh lớn:
-1. **Hồi quy (Regression):** Biến mục tiêu $y$ là một **số thực liên tục** ($y \in \mathbb{R}$), có ý nghĩa về độ lớn và khoảng cách số học (có thể cộng, trừ, so sánh sai lệch lớn hay nhỏ).
-   * *Ví dụ:* Dự đoán giá cổ phiếu ($45.250$ VNĐ), dự đoán giá nhà ($3{,}45$ tỷ), dự đoán nhiệt độ ngày mai ($29{,}5^\circ\text{C}$), dự đoán lượng mưa (mm).
-   * *Thuật toán tiêu biểu:* Hồi quy tuyến tính (Linear Regression), Hồi quy đa thức, Ridge, LASSO, Cây quyết định hồi quy (CART Regressor), Mạng nơ-ron hồi quy.
-2. **Phân loại (Classification):** Biến mục tiêu $y$ là **nhãn lớp rời rạc / hạng mục** ($y \in \{c_1, c_2, \dots, c_K\}$).
+* **Cách 1: Lập trình truyền thống (Rule-based Programming)**
+  * *Đầu vào:* Dữ liệu (Bức ảnh) + **Quy tắc do con người viết (`if-else`)**.
+  * *Đầu ra:* Kết quả (Có mèo / Không có mèo).
+  * *Vấn đề:* Bạn phải ngồi viết code mô tả con mèo: *"Nếu có 2 tai hình tam giác, có 2 mắt tròn, có ria mép, có 4 chân..."*. Nhưng chuyện gì xảy ra nếu con mèo đang ngủ cuộn tròn, quay lưng lại, hay chụp trong bóng tối? Các câu lệnh `if-else` sẽ dài hàng triệu dòng và **thất bại hoàn toàn**.
 
-Ở câu hỏi này, giá cổ phiếu là một **con số cụ thể liên tục**, sai số giữa dự đoán $45.000$ và giá thật $46.000$ có ý nghĩa khoảng cách rõ ràng ($1.000$ đồng) $\Rightarrow$ chắc chắn là **Hồi quy**.
+* **Cách 2: Học máy (Machine Learning)**
+  * *Đầu vào:* Dữ liệu ($100.000$ bức ảnh) + **Kết quả mẫu** (Đáp án ảnh nào là Mèo, ảnh nào Không).
+  * *Đầu ra:* **Quy tắc (Mô hình / Model)** do máy tự tìm ra.
+  * *Cách hoạt động:* Bạn không cần giải thích con mèo trông thế nào. Máy tự quét qua $100.000$ bức ảnh, tự rút ra các đặc trưng ẩn (hình dáng lông, tai, mắt, tỷ lệ khuôn mặt...) và tự tạo ra một **Mô hình (Model)** có khả năng nhận diện mèo ở mọi góc độ.
 
-### 2. Giải phẫu chi tiết các phương án SAI
-* **A. Phân loại nhị phân (Binary Classification — Sai):** Đầu ra chỉ có đúng **2 lớp** đối lập (ví dụ: Cổ phiếu ngày mai *Tăng* hay *Giảm*; Email *Rác* hay *Thường*; Bệnh nhân *Có bệnh* hay *Không bệnh*). Nếu đề hỏi "dự đoán ngày mai giá cổ phiếu tăng hay giảm" thì mới là phân loại nhị phân!
-* **B. Phân loại đa lớp (Multi-class Classification — Sai):** Đầu ra thuộc một tập hữu hạn có từ **3 lớp trở lên** (ví dụ: nhận diện 10 chữ số $0$–$9$, phân loại 3 loài hoa Iris, phân loại tin tức vào 10 chủ đề).
-* **D. Phân cụm (Clustering — Sai):** Phân cụm thuộc nhóm **Học không giám sát (Unsupervised Learning)**, hoàn toàn không có cột nhãn $y$ đầu ra, mục tiêu là tự gom các đối tượng giống nhau vào từng nhóm.
+| Tiêu chí | Lập trình truyền thống | Học máy (Machine Learning) |
+| :--- | :--- | :--- |
+| **Tư duy cốt lõi** | Con người nghĩ ra luật $\rightarrow$ Viết code cho máy chạy. | Đưa dữ liệu cho máy $\rightarrow$ Máy tự tìm ra luật. |
+| **Đầu vào (Input)** | Dữ liệu + Chương trình (Luật `if-else`). | Dữ liệu + Đáp án mẫu (hoặc chỉ Dữ liệu). |
+| **Đầu ra (Output)** | Kết quả thực thi. | **Mô hình (Model / Chương trình học được)**. |
+| **Khả năng thích ứng** | Cứng nhắc. Gặp tình huống mới phải sửa code bằng tay. | Linh hoạt. Có dữ liệu mới chỉ cần huấn luyện lại. |
 
-### 3. Bẫy kinh điển khi thi vấn đáp
-* *Cảnh giác:* Nếu cột nhãn $y$ được lập trình viên mã hóa bằng các con số `0, 1, 2` (ví dụ `0` = Nguy cơ thấp, `1` = Trung bình, `2` = Cao), thì đó **vẫn là Phân loại** chứ không phải Hồi quy! Ta luôn phải nhìn vào **ý nghĩa thực tế** của $y$ (tên nhóm hay đại lượng đo đếm liên tục).
+### 1.4. Ứng dụng thực tế & Nhận diện cái gì KHÔNG PHẢI Học máy
 
----
+* **Các ứng dụng điển hình của Học máy:**
+  1. **Xe tự hành (Self-Driving Cars):** Theo GS. Sridhar Lakshmanan (ĐH Michigan-Dearborn), xe tự hành phải kết hợp 2 yếu tố: *(1) Xử lý khối lượng dữ liệu khổng lồ từ camera, radar, LiDAR nhanh như máy tính*, và *(2) Thông minh như não người để thích ứng với cả môi trường quen thuộc lẫn tình huống bất ngờ (trời mưa lớn, người đi bộ đột ngột băng qua đường)*.
+  2. **Thị giác máy tính (Computer Vision):** Mở khóa FaceID, phát hiện khối u ung thư trên ảnh chụp X-quang/MRI, nhận diện biển số xe tự động.
+  3. **Xử lý ngôn ngữ tự nhiên (NLP):** Dịch tự động (Google Translate), trợ lý ảo (Siri, Gemini), phân tích cảm xúc bình luận khách hàng, lọc email Spam.
+  4. **Tài chính & Thương mại điện tử:** Phát hiện giao dịch gian lận thẻ tín dụng theo thời gian thực, dự báo giá cổ phiếu, chấm điểm tín dụng vay vốn.
 
-## Câu 1.3
-
-> **Đề bài:** Trong học có giám sát, tập dữ liệu huấn luyện luôn bao gồm:
-> - A. Chỉ các vector đặc trưng.
-> - **B. Các cặp (đặc trưng, nhãn).**
-> - C. Các nhãn được sinh ngẫu nhiên.
-> - D. Không cần dữ liệu.
-
-**Đáp án đúng: B**
-
-### 1. Lý thuyết chuyên sâu về đáp án đúng (B)
-**Học có giám sát (Supervised Learning)** giống như việc học sinh làm bài tập có kèm "sách giải" do thầy giáo chấm. Tập dữ liệu huấn luyện có dạng:
-$$\mathcal{D}_{\text{sup}} = \{(x_1, y_1), (x_2, y_2), \dots, (x_N, y_N)\}$$
-Trong đó, mỗi dòng dữ liệu thứ $i$ là một **cặp đi đôi**:
-* **$x_i \in \mathbb{R}^d$ (Vector đặc trưng / Input / Feature vector):** Chứa các thông tin quan sát được dùng để suy luận (ví dụ: diện tích, số phòng ngủ, khoảng cách tới trung tâm của căn nhà thứ $i$).
-* **$y_i$ (Nhãn / Target / Output / Label):** Là đáp án thật tương ứng với $x_i$ đã được quan sát hoặc con người gán nhãn sẵn.
-
-**Tại sao bắt buộc phải có cả $x_i$ và $y_i$?** Vì máy tính cần tính sai số $\ell(f_\theta(x_i), y_i)$ giữa dự đoán của mình và đáp án chuẩn $y_i$, từ đó mới biết mình đoán sai ở đâu để điều chỉnh tham số $\theta$. Trong Python (`scikit-learn`), điều này thể hiện rõ ở cú pháp gọi hàm: `model.fit(X_train, y_train)`.
-
-### 2. Giải phẫu chi tiết các phương án SAI
-* **A. Chỉ các vector đặc trưng (Sai):** Tập dữ liệu chỉ có $\mathcal{D}_{\text{unsup}} = \{x_1, \dots, x_N\}$ (không có $y_i$) là đặc trưng của **Học không giám sát** (cú pháp `model.fit(X)`).
-* **C. Các nhãn được sinh ngẫu nhiên (Sai):** Nếu nhãn $y_i$ bị gán bừa ngẫu nhiên không liên quan gì đến $x_i$, mô hình sẽ không thể học được quy luật có nghĩa nào (rác vào thì rác ra — *Garbage in, garbage out*).
-* **D. Không cần dữ liệu (Sai):** Không có dữ liệu nghĩa là không có kinh nghiệm $E$, hoàn toàn trái với định nghĩa Học máy.
+* **Cái gì KHÔNG PHẢI là Học máy?**
+  * Mọi công việc làm **thủ công bằng tay** (ví dụ: *biên dịch tài liệu bằng cách tra từ điển thủ công*) hoặc chạy theo **công thức toán/luật cố định không bao giờ thay đổi** (ví dụ: *máy tính bỏ túi cộng trừ nhân chia, phần mềm tính lương nhân viên theo công thức cố định*) đều **KHÔNG phải** là Học máy.
 
 ---
 
-## Câu 1.4
+## 2. PHÂN LOẠI 4 PHƯƠNG THỨC HỌC MÁY
 
-> **Đề bài:** Phát biểu nào sau đây là đúng về học không giám sát?
-> - A. Yêu cầu toàn bộ dữ liệu phải có nhãn.
-> - B. Mục tiêu là dự đoán nhãn cho dữ liệu mới.
-> - **C. Máy tự tìm cấu trúc ẩn bên trong dữ liệu không có nhãn.**
-> - D. Luôn cho kết quả kém hơn học có giám sát.
+Dựa trên **cách thức dữ liệu được cung cấp** và **cách máy tương tác để học**, Học máy được chia thành **4 nhóm chính**:
 
-**Đáp án đúng: C**
+### 2.1. Học có giám sát (Supervised Learning)
 
-### 1. Lý thuyết chuyên sâu về đáp án đúng (C)
-Trong **Học không giám sát (Unsupervised Learning)**, tập dữ liệu đầu vào chỉ gồm ma trận đặc trưng $\mathcal{D}_{\text{unsup}} = \{x_1, x_2, \dots, x_N\}$, hoàn toàn **không có cột đáp án $y$**. Không có "thầy giáo" chỉ đâu là đúng/sai, thuật toán phải tự khai phá các quy luật và cấu trúc ẩn bên trong chính phân bố của $X$.
+Đây là nhóm phổ biến nhất, chiếm khoảng $70\% - 80\%$ các ứng dụng thực tế hiện nay.
 
-Các bài toán chính của Học không giám sát gồm:
-1. **Phân cụm (Clustering):** Tự động gom các mẫu có đặc trưng gần giống nhau thành từng cụm (ví dụ: phân nhóm khách hàng theo thói quen chi tiêu, gom nhóm bài báo theo chủ đề). Thuật toán tiêu biểu: **K-means**, **DBSCAN**, Phân cụm phân cấp.
-2. **Giảm chiều dữ liệu (Dimensionality Reduction):** Tìm hệ trục tọa độ ít chiều hơn nhưng giữ lại tối đa thông tin quan trọng để nén dữ liệu, giảm nhiễu hoặc trực quan hóa 2D/3D. Thuật toán tiêu biểu: **PCA (Phân tích thành phần chính)**.
-3. **Phát hiện bất thường (Anomaly Detection) & Luật kết hợp (Association Rules):** Tìm các giao dịch dị biệt hoặc các mặt hàng hay được mua cùng nhau trong siêu thị.
+* **Ẩn dụ trực quan:** Giống như một học sinh ôn thi đại học bằng cách làm **1.000 đề thi có sẵn đáp án chi tiết** ở cuối sách và có **thầy giáo chấm bài (giám sát)**. Làm sai câu nào, học sinh xem đáp án để rút kinh nghiệm, đến lúc đi thi thật gặp đề mới sẽ tự làm được.
+* **Bản chất dữ liệu:** Tập huấn luyện (Training Set) **bắt buộc** phải bao gồm các cặp **(Đặc trưng, Nhãn)**, ký hiệu là $\{(\mathbf{x}_1, y_1), (\mathbf{x}_2, y_2), \dots, (\mathbf{x}_N, y_N)\}$.
+  * $\mathbf{x}_i$: Vector đặc trưng đầu vào (Input / Features) — ví dụ: diện tích, số phòng ngủ của ngôi nhà.
+  * $y_i$: Nhãn / Đáp án đúng (Label / Target) — ví dụ: giá bán thực tế của ngôi nhà đó.
+* **Mục tiêu:** Học một hàm ánh xạ $f$ sao cho $y_i \approx f(\mathbf{x}_i)$ để dự đoán nhãn $\hat{y}$ cho dữ liệu mới $\mathbf{x}_{\text{new}}$.
 
-### 2. Giải phẫu chi tiết các phương án SAI
-* **A. Yêu cầu toàn bộ dữ liệu phải có nhãn (Sai):** Đây là yêu cầu của **Học có giám sát đầy đủ**.
-* **B. Mục tiêu là dự đoán nhãn cho dữ liệu mới (Sai):** Dự đoán nhãn đích $y$ là mục tiêu của Học có giám sát (Phân loại).
-* **D. Luôn cho kết quả kém hơn học có giám sát (Sai):** Hai nhánh này giải quyết **hai loại bài toán hoàn toàn khác nhau** nên không thể so sánh hơn kém tuyệt đối. Hơn nữa, trong thực tế, học không giám sát (như PCA hoặc phân cụm) thường được dùng làm bước tiền xử lý cực kỳ hiệu quả để hỗ trợ cho học có giám sát.
+Học có giám sát được chia làm **2 bài toán lớn** dựa vào **kiểu dữ liệu của nhãn $y$**:
 
----
+#### A. Bài toán Phân lớp (Classification)
+* **Dấu hiệu nhận biết:** Nhãn đầu ra $y$ là các giá trị **RỜI RẠC**, thuộc về một số hữu hạn các nhóm (lớp / class).
+  * *Phân lớp nhị phân (Binary Classification):* Chỉ có đúng **2 lớp** (Ví dụ: Spam / Không Spam, Đỗ / Trượt, Mắc bệnh / Khỏe mạnh, Gian lận / Bình thường).
+  * *Phân lớp đa lớp (Multi-class Classification):* Có **từ 3 lớp trở lên** (Ví dụ: Nhận dạng chữ số viết tay từ $0$ đến $9$ gồm $10$ lớp; Phân loại ảnh Chó / Mèo / Chim; Phân loại loại quả Chuối / Lê / Táo).
+* **Ví dụ (Từ bài giảng - Dự đoán khách hàng mua máy tính):**
+  Cho dữ liệu lịch sử gồm 4 đặc trưng: `Tuổi`, `Thu nhập`, `Là sinh viên?`, `Điểm tín dụng` và nhãn `Mua máy tính` (`Yes` / `No`). Khi có một khách hàng mới bước vào cửa hàng, máy dự đoán người đó thuộc nhóm `Yes` hay `No`.
+* **Các thuật toán tiêu biểu:** Hồi quy Logistic (Logistic Regression), Cây quyết định (Decision Tree), Máy vector hỗ trợ (SVM), Naive Bayes, Perceptron (PLA), Mạng nơ-ron nhân tạo (ANN).
 
-## Câu 1.5
+#### B. Bài toán Hồi quy (Regression)
+* **Dấu hiệu nhận biết:** Nhãn đầu ra $y$ là một **SỐ THỰC LIÊN TỤC** (có thể nhận vô số giá trị trong một khoảng, như giá tiền, nhiệt độ, cân nặng, điểm số).
+* **Ví dụ (Từ bài giảng - Dự đoán giá nhà):**
 
-> **Đề bài:** Thuật toán K-means thuộc nhóm:
-> - A. Học có giám sát - hồi quy.
-> - B. Học có giám sát - phân loại.
-> - **C. Học không giám sát - phân cụm.**
-> - D. Học tăng cường.
+| Diện tích ($x_1$) | Số phòng ngủ ($x_2$) | Cách Hồ Gươm ($x_3$) | Giá tiền thực tế ($y$) |
+| :---: | :---: | :---: | :---: |
+| $70\text{ m}^2$ | $1$ | $5\text{ km}$ | $800\text{ triệu}$ |
+| $90\text{ m}^2$ | $2$ | $5\text{ km}$ | $1.2\text{ tỷ}$ |
+| $120\text{ m}^2$ | $3$ | $15\text{ km}$ | $1.1\text{ tỷ}$ |
 
-**Đáp án đúng: C**
+* *Bài toán:* Một căn hộ mới có diện tích $100\text{ m}^2$, $2$ phòng ngủ, cách Hồ Gươm $8\text{ km}$ sẽ có giá bao nhiêu? $\implies$ Đầu ra là một con số cụ thể (ví dụ: $1.15\text{ tỷ}$) $\implies$ **Hồi quy**.
+* *Ví dụ khác:* Dự đoán giá cổ phiếu ngày mai, dự đoán lượng mưa, dự đoán doanh thu tháng tới.
+* **Các thuật toán tiêu biểu:** Hồi quy tuyến tính (Linear Regression), Cây hồi quy (Decision Tree Regressor), SVR.
 
-### 1. Lý thuyết chuyên sâu về đáp án đúng (C)
-**K-means** là thuật toán kinh điển nhất của nhóm **Học không giám sát — Phân cụm (Clustering)**.
-* **Đầu vào:** Chỉ gồm tập dữ liệu không nhãn $X = \{x_1, \dots, x_N\}$ và số lượng cụm $K$ do người dùng chọn trước.
-* **Cơ chế hoạt động (thuật toán Lloyd):** Lặp đi lặp lại 2 bước cho đến khi ổn định:
-  1. *Bước gán cụm:* Mỗi điểm $x_i$ đo khoảng cách Euclid tới $K$ tâm cụm $\mu_1, \dots, \mu_K$ và gia nhập vào cụm có tâm gần nhất.
-  2. *Bước cập nhật tâm:* Dời mỗi tâm cụm $\mu_k$ về đúng **trung bình cộng tọa độ** của tất cả các điểm đang thuộc cụm $k$.
-* **Hàm mục tiêu:** Cực tiểu hóa tổng bình phương khoảng cách nội cụm (WCSS / Inertia):
-  $$J = \sum_{k=1}^K \sum_{i : c_i = k} \|x_i - \mu_k\|_2^2$$
-
-### 2. Giải phẫu chi tiết các phương án SAI
-* **A. Học có giám sát - hồi quy (Sai):** K-means không có biến mục tiêu liên tục $y$ để khớp đường hồi quy.
-* **B. Học có giám sát - phân loại (Sai):** Đây là **bẫy rất hay gặp**! Nhiều bạn thấy sau khi chạy K-means xong máy trả về các mã số cụm `0, 1, 2` nên tưởng là Phân loại có giám sát. Phải nhớ: lúc đưa vào huấn luyện (`fit(X)`), hoàn toàn không có nhãn nào; mã `0, 1, 2` chỉ là tên nhóm do máy tự đánh số sau khi gom cụm (đổi tên cụm 0 thành cụm 2 không làm thay đổi bản chất phân cụm).
-* **D. Học tăng cường (Reinforcement Learning — Sai):** Học tăng cường dùng tác tử (agent) tương tác với môi trường qua hành động và nhận điểm thưởng/phạt (reward), không liên quan đến K-means.
+> **Mẹo phân biệt nhanh khi đi thi:** Hãy tự hỏi *"Đầu ra là một **NHÃN/NHÓM** (Có/Không, A/B/C) hay là một **CON SỐ ĐO ĐẠC** (bao nhiêu tiền, bao nhiêu độ)?"*
+> * Nhóm $\rightarrow$ **Phân lớp (Classification)**.
+> * Con số liên tục $\rightarrow$ **Hồi quy (Regression)**.
 
 ---
 
-## Câu 1.6
+### 2.2. Học không giám sát (Unsupervised Learning)
 
-> **Đề bài:** Định lý Bayes được dùng để:
-> - A. Tính khoảng cách Euclid giữa hai điểm.
-> - **B. Ước lượng xác suất hậu nghiệm dựa trên bằng chứng mới.**
-> - C. Tối thiểu hóa hàm mất mát MSE.
-> - D. Nhân hai ma trận lớn.
+* **Ẩn dụ trực quan:** Bạn đổ một rổ đồ chơi gồm ô tô, búp bê, khối rubik ra sàn trước mặt một đứa trẻ mà **không hề dạy tên gọi** của chúng. Đứa trẻ tự quan sát hình dáng, màu sắc và tự chia chúng thành 3 đống riêng biệt giống nhau.
+* **Bản chất dữ liệu:** Tập dữ liệu **CHỈ CÓ ĐẦU VÀO** $\mathbf{X} = \{\mathbf{x}_1, \mathbf{x}_2, \dots, \mathbf{x}_N\}$, **hoàn toàn KHÔNG CÓ NHÃN $y$**.
+* **Mục tiêu:** Máy tự khám phá **cấu trúc ẩn**, quy luật phân bố hoặc sự tương đồng bên trong dữ liệu.
 
-**Đáp án đúng: B**
+Học không giám sát gồm **2 bài toán chính**:
 
-### 1. Lý thuyết chuyên sâu về đáp án đúng (B)
-**Định lý Bayes** là nền tảng của học máy xác suất, cho phép ta **cập nhật niềm tin ban đầu** sau khi quan sát thêm **bằng chứng mới** (lật ngược chiều xác suất có điều kiện):
+#### A. Phân cụm (Clustering)
+* **Bản chất:** Gom các điểm dữ liệu giống nhau vào cùng một cụm (cluster), sao cho các điểm *trong cùng một cụm* thì gần nhau, còn các điểm *khác cụm* thì xa nhau.
+* **Ví dụ thực tế:**
+  * *Phân khúc khách hàng (Customer Segmentation):* Shopee có dữ liệu tuổi tác, tổng chi tiêu, tần suất mua của $10$ triệu người dùng (không có nhãn). Thuật toán phân cụm tự chia họ thành 4 nhóm: *Khách VIP chi mạnh tay*, *Học sinh săn mã giảm giá*, *Khách vãng lai*, *Khách sắp rời bỏ* để bộ phận Marketing gửi voucher phù hợp.
+  * *Gom nhóm tin tức (Google News):* Tự động gom hàng nghìn bài báo trong ngày thành các chủ đề: Thể thao, Kinh tế, Công nghệ, Giải trí.
+* **Thuật toán tiêu biểu:** **K-means**, **DBSCAN**, Phân cụm phân cấp (Hierarchical Clustering).
 
-$$P(c \mid x) = \frac{P(x \mid c)\, P(c)}{P(x)}$$
-
-**Giải phẫu 4 thành phần cốt lõi:**
-1. **$P(c)$ — Xác suất tiên nghiệm (Prior):** Niềm tin ban đầu về tỷ lệ xuất hiện của lớp $c$ *trước khi* thấy dữ liệu $x$ (ví dụ: tỷ lệ thư rác nền trong hộp thư là $20\%$).
-2. **$P(x \mid c)$ — Hàm hợp lý (Likelihood):** Xác suất quan sát được bằng chứng $x$ *nếu biết trước* mẫu thuộc lớp $c$ (ví dụ: trong kho thư rác, xác suất xuất hiện từ “khuyến mãi” là $60\%$).
-3. **$P(x)$ — Xác suất biên của bằng chứng (Evidence):** Hằng số chuẩn hóa bằng $\sum_k P(x \mid k)P(k)$, đảm bảo tổng xác suất hậu nghiệm của mọi lớp cộng lại đúng bằng $1$.
-4. **$P(c \mid x)$ — Xác suất hậu nghiệm (Posterior):** Xác suất mẫu thuộc lớp $c$ *sau khi* đã quan sát bằng chứng $x$ — đây chính là thứ ta cần ước lượng để ra quyết định!
-
-**Ví dụ tính tay kinh điển:**
-Hộp thư có $20\%$ thư rác ($P(\text{R}) = 0{,}2$) và $80\%$ thư thường ($P(\text{T}) = 0{,}8$). Từ “mua” xuất hiện trong thư rác với xác suất $P(\text{mua} \mid \text{R}) = 0{,}6$ và trong thư thường với xác suất $P(\text{mua} \mid \text{T}) = 0{,}1$. Khi nhận được một email có chữ “mua”, xác suất nó là thư rác là:
-$$P(\text{mua}) = 0{,}6 \times 0{,}2 + 0{,}1 \times 0{,}8 = 0{,}12 + 0{,}08 = 0{,}20$$
-$$P(\text{R} \mid \text{mua}) = \frac{0{,}6 \times 0{,}2}{0{,}20} = \frac{0{,}12}{0{,}20} = 0{,}60 \ (60\%)$$
-Nhờ bằng chứng từ “mua”, niềm tin email là thư rác đã tăng gấp 3 lần (từ tiên nghiệm $20\%$ lên hậu nghiệm $60\%$).
-
-### 2. Giải phẫu chi tiết các phương án SAI
-* **A. Tính khoảng cách Euclid giữa hai điểm (Sai):** Khoảng cách Euclid dùng chuẩn $L_2$ của hiệu hai vector: $\|x - z\|_2 = \sqrt{\sum_j (x_j - z_j)^2}$ (Đại số tuyến tính / Hình học).
-* **C. Tối thiểu hóa hàm mất mát MSE (Sai):** Dùng đạo hàm giải phương trình chuẩn hoặc thuật toán tối ưu Gradient Descent (Chương 2 & 3).
-* **D. Nhân hai ma trận lớn (Sai):** Thuộc phép toán Đại số tuyến tính cơ bản, không phải định lý xác suất.
+#### B. Giảm chiều dữ liệu (Dimensionality Reduction)
+* **Ẩn dụ trực quan:** Khi bạn chụp ảnh một cái cốc 3D (3 chiều) bằng điện thoại, bạn thu được một bức ảnh 2D (2 chiều). Dù đã mất đi 1 chiều (độ sâu), bạn vẫn nhìn ra ngay đó là cái cốc và giữ được hầu hết thông tin quan trọng nhất.
+* **Bản chất:** Dữ liệu thực tế thường có rất nhiều đặc trưng (ví dụ: một bức ảnh $100 \times 100$ pixel có tới $10.000$ chiều!). Giảm chiều dữ liệu giúp nén dữ liệu xuống ít chiều hơn (ví dụ: từ $10.000$ chiều xuống $50$ chiều, hoặc xuống $2$ chiều để vẽ biểu đồ) **nhưng vẫn giữ lại được tối đa thông tin cốt lõi và loại bỏ nhiễu (noise)**.
+* **Thuật toán tiêu biểu:** **PCA** (Principal Component Analysis — Phân tích thành phần chính).
 
 ---
 
-## Câu 1.7
+### 2.3. Học bán giám sát (Semi-supervised Learning)
 
-> **Đề bài:** Trong công thức cập nhật của gradient descent: $w := w - \eta L(w)$, $\eta$ là:
-> - A. Gradient của hàm mất mát.
-> - B. Số vòng lặp hiện tại.
-> - **C. Tốc độ học (learning rate).**
-> - D. Giá trị hàm mất mát hiện tại.
-
-**Đáp án đúng: C**
-
-> **Lưu ý đính chính cực quan trọng trong đề gốc:** Bản in trong sách bài tập bị gõ thiếu ký hiệu toán tử gradient $\nabla$ trước $L(w)$. Công thức đúng về mặt toán học bắt buộc phải là:
-> $$w := w - \eta \nabla L(w)$$
-> (Nếu trừ trực tiếp giá trị vô hướng $L(w)$ vào vector $w$ là sai cả bản chất lẫn kích thước vector!). Khi thi vấn đáp, bạn nhớ chỉ ra chi tiết này để ghi điểm tuyệt đối.
-
-### 1. Lý thuyết chuyên sâu về đáp án đúng (C)
-Trong thuật toán **Hạ gradient (Gradient Descent)**, để tìm đáy thấp nhất của hàm mất mát $L(w)$, ta di chuyển ngược hướng độ dốc tăng nhanh nhất $\nabla L(w)$:
-$$w_{t+1} = w_t - \eta \nabla L(w_t)$$
-Tham số **$\eta > 0$ (đọc là eta — Learning rate / Tốc độ học)** là một **siêu tham số** do người dùng chọn, có vai trò **điều khiển kích thước (độ dài) của mỗi bước cập nhật**:
-* **$\eta$ quá nhỏ:** Mỗi bước nhích đi quá ngắn $\Rightarrow$ thuật toán **hội tụ rất chậm**, tốn nhiều vòng lặp.
-* **$\eta$ vừa phải:** Hàm mất mát giảm đều đặn và hội tụ nhanh về đáy cực tiểu.
-* **$\eta$ quá lớn:** Bước nhảy vượt qua đáy thung lũng sang bờ đối diện $\Rightarrow$ **dao động mạnh hoặc phân kỳ** (lỗi tăng vọt ra vô cực).
-
-### 2. Giải phẫu chi tiết các phương án SAI
-* **A. Gradient của hàm mất mát (Sai):** Gradient là vector đạo hàm riêng $\nabla L(w)$, chỉ hướng tăng nhanh nhất của hàm mất mát.
-* **B. Số vòng lặp hiện tại (Sai):** Số vòng lặp thường ký hiệu là chỉ số $t$ (iteration) hoặc `epoch`.
-* **D. Giá trị hàm mất mát hiện tại (Sai):** Giá trị hàm mất mát là con số vô hướng $L(w)$.
+* **Bối cảnh ra đời:** Trong thực tế, thu thập dữ liệu thô cực kỳ **rẻ và dễ**, nhưng thuê chuyên gia ngồi gán nhãn cho từng mẫu lại cực kỳ **đắt đỏ và tốn thời gian**.
+* **Bản chất dữ liệu:** Tập dữ liệu gồm **một phần rất nhỏ có nhãn** và **phần lớn còn lại không có nhãn**.
+* **Ví dụ thực tế:** Một bệnh viện có $100.000$ ảnh chụp X-quang phổi. Họ chỉ đủ chi phí thuê bác sĩ đầu ngành chẩn đoán (gán nhãn) cho $1.000$ ảnh, còn $99.000$ ảnh để trống. Học bán giám sát sẽ học sơ bộ từ $1.000$ ảnh có nhãn, sau đó tận dụng cấu trúc phân bố của $99.000$ ảnh không nhãn để nâng cao độ chính xác vượt trội so với việc chỉ dùng $1.000$ ảnh có nhãn.
 
 ---
 
-## Câu 1.8
+### 2.4. Học tăng cường (Reinforcement Learning)
 
-> **Đề bài:** Hàm mất mát nào thường được dùng cho bài toán hồi quy?
-> - A. Cross-entropy.
-> - B. Hinge loss.
-> - **C. Mean Squared Error (MSE).**
-> - D. Accuracy.
+* **Ẩn dụ trực quan:** Cách bạn huấn luyện một chú cún con. Bạn không thể đưa sách giáo khoa cho nó đọc. Thay vào đó, khi bạn hô "Ngồi xuống":
+  * Nếu nó ngồi đúng $\rightarrow$ Bạn thưởng cho nó **1 miếng xúc xích (Phần thưởng dương / Reward)**.
+  * Nếu nó chạy lung tung $\rightarrow$ Bạn không cho ăn hoặc nhắc nhở **(Hình phạt / Penalty)**.
+  * Sau nhiều lần **Thử và Sai (Trial and Error)**, chú cún tự học được hành động nào mang lại nhiều xúc xích nhất!
+* **Bản chất:** Không học từ tập dữ liệu tĩnh có sẵn. Một **Tác tử (Agent)** sẽ tương tác trực tiếp với **Môi trường (Environment)**, thực hiện **Hành động (Action)** và nhận về **Phần thưởng (Reward)** cùng **Trạng thái mới (State)**.
+* **Mục tiêu:** Tìm ra chiến lược hành động để **tối đa hóa tổng phần thưởng dài hạn**.
+* **Ví dụ thực tế:** AI chơi game (AlphaGo đánh bại kỳ thủ cờ vây số 1 thế giới), robot tập đi đứng giữ thăng bằng, xe tự hành học cách rẽ tránh chướng ngại vật.
 
-**Đáp án đúng: C**
+### Bảng tổng kết so sánh 4 phương thức Học máy
 
-### 1. Lý thuyết chuyên sâu về đáp án đúng (C)
-**Mean Squared Error (MSE)** — sai số bình phương trung bình — được định nghĩa:
-$$\mathrm{MSE} = \frac{1}{N}\sum_{i=1}^N (y_i - \hat{y}_i)^2$$
-(Trong thực tế còn dùng bản nửa MSE $\frac{1}{2N}\sum (y_i - \hat{y}_i)^2$ để triệt tiêu số $2$ khi đạo hàm, hoặc lấy căn bậc hai thành $\mathrm{RMSE} = \sqrt{\mathrm{MSE}}$ để đưa về cùng đơn vị đo với $y$).
-
-**Tại sao MSE là lựa chọn số 1 cho hồi quy?**
-1. **Khử dấu âm dương:** Nếu cộng trực tiếp $(y_i - \hat{y}_i)$, sai số $+5$ và $-5$ sẽ triệt tiêu thành $0$. Bình phương biến mọi sai lệch thành số không âm.
-2. **Trơn và khả vi mọi nơi:** Khác với sai số tuyệt đối MAE ($\frac{1}{N}\sum |y_i - \hat{y}_i|$) bị gãy góc nhọn tại $0$, hàm bình phương khả vi trơn mượt và lồi toàn cục trên hồi quy tuyến tính, giúp tìm được nghiệm dạng đóng.
-3. **Phạt nặng sai số lớn:** Lỗi tăng gấp đôi thì mức phạt tăng gấp 4 lần (đổi lại, MSE nhạy với điểm ngoại lai — outliers).
-
-### 2. Giải phẫu chi tiết các phương án SAI
-* **A. Cross-entropy (Sai):** Hàm mất mát của bài toán **Phân loại xác suất** (Logistic Regression, Mạng nơ-ron phân lớp), phạt cực nặng những dự đoán sai mà tự tin ($-\ln p$).
-* **B. Hinge loss (Sai):** Có dạng $\max(0, 1 - y_i f(x_i))$, là hàm mất mát của bài toán **Phân loại SVM lề mềm** (phạt các điểm lấn vào trong dải lề hoặc nằm sai phía).
-* **D. Accuracy (Sai):** Là **thước đo đánh giá** (không phải hàm mất mát khả vi) dành riêng cho bài toán **Phân loại** (tỷ lệ mẫu đoán đúng nhãn trên tổng số mẫu).
+| Phương thức học | Dữ liệu đầu vào | Mục tiêu chính | Thuật toán / Ứng dụng tiêu biểu |
+| :--- | :--- | :--- | :--- |
+| **Có giám sát** | Có đầy đủ nhãn $(\mathbf{X}, \mathbf{y})$ | Dự đoán nhãn $y$ cho dữ liệu mới | Linear/Logistic Regression, Decision Tree, SVM, Naive Bayes |
+| **Không giám sát** | Không có nhãn (chỉ có $\mathbf{X}$) | Khám phá cấu trúc ẩn, gom nhóm, nén dữ liệu | K-means, DBSCAN, PCA |
+| **Bán giám sát** | Rất ít nhãn + Rất nhiều không nhãn | Tận dụng dữ liệu không nhãn để tăng độ chính xác | Phân loại ảnh y tế, phân loại văn bản web |
+| **Tăng cường** | Tương tác trực tiếp với môi trường | Tối đa hóa tổng phần thưởng dài hạn | AlphaGo, Robot tự hành, Game AI |
 
 ---
 
-## Câu 1.9
+## 3. QUY TRÌNH THỰC CHIẾN CỦA MỘT BÀI TOÁN HỌC MÁY
 
-> **Đề bài:** Làm mượt Laplace (Laplace smoothing) trong Naive Bayes nhằm mục đích:
-> - A. Tăng tốc độ huấn luyện.
-> - **B. Tránh xác suất bằng 0 cho các từ chưa từng xuất hiện trong một lớp.**
-> - C. Giảm số chiều của vector đặc trưng.
-> - D. Chuẩn hóa dữ liệu về dạng phân phối chuẩn.
+Khi xây dựng một mô hình Học máy, ta **KHÔNG BAO GIỜ** đem toàn bộ $100\%$ dữ liệu ra để huấn luyện rồi tự khen mô hình mình giỏi. Ta phải chia dữ liệu làm **3 tập riêng biệt** (giống hệt quy trình ôn thi của học sinh):
 
-**Đáp án đúng: B**
+1. **Tập Huấn luyện (Training Set — thường chiếm $60\% - 80\%$):**
+   * *Ẩn dụ:* **Bài tập ôn luyện ở nhà** (có sẵn lời giải).
+   * *Vai trò:* Dùng để thuật toán học và điều chỉnh các tham số (trọng số $\mathbf{w}$). Sai số trên tập này gọi là **Train Error**.
 
-### 1. Lý thuyết chuyên sâu về đáp án đúng (B)
-Trong bộ phân loại văn bản **Naive Bayes**, ta tính điểm cho lớp $c$ bằng cách nhân xác suất các từ xuất hiện trong văn bản:
-$$P(c)\prod_{j} P(x_j \mid c)$$
-**Thảm họa số 0 (Zero-frequency problem):** Giả sử một email lừa đảo chứa đầy từ đáng ngờ như *“trúng thưởng”, “chuyển khoản”*, nhưng lại vô tình chứa thêm $1$ từ mới tinh (ví dụ *“siêu_ưu_đãi_2026”*) chưa từng xuất hiện trong kho thư rác lúc huấn luyện. Khi đó ước lượng tần suất thô cho $P(\text{"siêu\_ưu\_đãi\_2026"} \mid \text{Spam}) = \frac{0}{N_{\text{Spam}}} = 0$. Đem nhân số $0$ này vào cả tích xác suất sẽ làm **toàn bộ xác suất Spam sập về đúng $0$**!
+2. **Tập Thẩm định (Validation Set — thường chiếm $10\% - 20\%$):**
+   * *Ẩn dụ:* **Đề thi thử** ở trường.
+   * *Vai trò:* Dùng để kiểm tra xem mô hình có bị "học vẹt" không, từ đó chọn ra siêu tham số tốt nhất (ví dụ: chọn tốc độ học $\eta$, chọn bậc đa thức, hoặc dừng huấn luyện sớm - *Early Stopping*). Sai số trên tập này gọi là **Validation Error**.
 
-**Giải pháp Làm mượt Laplace (Add-one smoothing):** Tặng sẵn cho mỗi từ trong từ điển $V$ một lần xuất hiện giả ($+1$ ở tử số). Để tổng xác suất của cả từ điển vẫn đúng bằng $1$, ta bắt buộc phải cộng kích thước từ vựng $|V|$ (số lượng từ **phân biệt** trong từ điển chung) vào mẫu số:
-$$P_{\text{Laplace}}(t \mid c) = \frac{n_{t,c} + 1}{N_c + |V|}$$
-Trong đó $n_{t,c}$ là số lần từ $t$ xuất hiện trong lớp $c$, và $N_c$ là tổng số lượt từ (tokens) trong lớp $c$.
+3. **Tập Kiểm tra (Test Set — thường chiếm $10\% - 20\%$):**
+   * *Ẩn dụ:* **Đề thi thật Đại học** (tuyệt đối giấu kín, không bao giờ cho mô hình nhìn thấy trong lúc học).
+   * *Vai trò:* Đánh giá khách quan lần cuối cùng xem khi đem mô hình ra thực tế, nó hoạt động tốt đến đâu. Sai số trên tập này gọi là **Test Error**.
 
-**Ví dụ tính tay:** Kho thư rác có tổng cộng $N_{\text{Spam}} = 100$ lượt từ, bộ từ điển chung có $|V| = 20$ từ phân biệt. Một từ mới chưa từng xuất hiện trong thư rác ($n = 0$) sẽ nhận xác suất Laplace là:
-$$P_{\text{Laplace}}(\text{từ mới} \mid \text{Spam}) = \frac{0 + 1}{100 + 20} = \frac{1}{120} \approx 0{,}0083 > 0$$
-
-### 2. Giải phẫu chi tiết các phương án SAI
-* **A. Tăng tốc độ huấn luyện (Sai):** Cộng thêm số đếm giả không nhằm tăng tốc độ tính toán mà nhằm xử lý ước lượng xác suất thống kê.
-* **C. Giảm số chiều của vector đặc trưng (Sai):** Kích thước bộ từ vựng $|V|$ (số chiều) hoàn toàn không thay đổi.
-* **D. Chuẩn hóa dữ liệu về dạng phân phối chuẩn (Sai):** Đưa dữ liệu về phân phối chuẩn (trung bình $0$, độ lệch chuẩn $1$) là phép chuẩn hóa Z-score (`StandardScaler`), không phải Laplace smoothing.
+> **Lưu ý khi dữ liệu quá ít:** Nếu tập dữ liệu ban đầu quá nhỏ, tách riêng Validation Set sẽ làm thiếu dữ liệu để học. Lúc này người ta dùng kỹ thuật **Cross-Validation (Kiểm định chéo $k$-fold)** — chia dữ liệu thành $k$ phần bằng nhau, lần lượt lấy $1$ phần làm Validation và $k-1$ phần làm Train rồi lấy trung bình kết quả (trường hợp đặc biệt khi $k = N$ gọi là *Leave-one-out Cross-Validation*).
 
 ---
 
-## Câu 1.10
+## 4. CÁC KHÁI NIỆM CỐT LÕI — XƯƠNG SỐNG CỦA MỌI THUẬT TOÁN
 
-> **Đề bài:** Ma trận $X \in \mathbb{R}^{m \times n}$ có nghĩa là:
-> - **A. $m$ mẫu, mỗi mẫu có $n$ đặc trưng.**
-> - B. $n$ mẫu, mỗi mẫu có $m$ đặc trưng.
-> - C. $m$ đặc trưng và $n$ nhãn.
-> - D. $m$ lớp và $n$ mẫu.
+### 4.1. Mô hình Có tham số (Parametric) vs. Phi tham số (Non-parametric)
 
-**Đáp án đúng: A**
+* **Mô hình Có tham số (Parametric Models):**
+  * *Cách làm:* Giả định trước hình dáng của hàm $f(\mathbf{x})$ bằng một công thức toán học cố định (ví dụ: giả sử giá nhà là đường thẳng $f(x) = w_1 x + b$), sau đó chỉ cần tìm một số lượng **hữu hạn, cố định** các tham số $(w_1, b)$.
+  * *Ưu điểm:* Huấn luyện nhanh, dễ hiểu, cần ít dữ liệu.
+  * *Nhược điểm:* Nếu thực tế là đường cong mà ta lại giả định là đường thẳng thì mô hình sẽ dự đoán kém.
+  * *Ví dụ:* Hồi quy tuyến tính, Hồi quy Logistic, Naive Bayes.
 
-### 1. Lý thuyết chuyên sâu về đáp án đúng (A)
-Ký hiệu $X \in \mathbb{R}^{m \times n}$ trong toán học có nghĩa là ma trận số thực $X$ gồm **$m$ hàng và $n$ cột**.
-Theo **quy ước chuẩn phổ biến nhất trong bảng dữ liệu (Excel, Pandas, NumPy, scikit-learn)** và quy ước của sách bài tập:
-* **Mỗi hàng (ngang)** biểu diễn **1 mẫu dữ liệu (1 quan sát / 1 đối tượng)** $\Rightarrow m$ hàng là $m$ mẫu.
-* **Mỗi cột (dọc)** biểu diễn **1 đặc trưng (1 thuộc tính / 1 biến đầu vào)** $\Rightarrow n$ cột là $n$ đặc trưng.
-* Phần tử $x_{ij}$ nằm ở hàng $i$, cột $j$ là giá trị đặc trưng thứ $j$ của mẫu thứ $i$.
+* **Mô hình Phi tham số (Non-parametric Models):**
+  * *Cách làm:* Không ép dữ liệu vào một công thức cố định nào mà để mô hình tự linh hoạt uốn theo dữ liệu (số lượng tham số có thể tăng lên khi dữ liệu tăng).
+  * *Ví dụ:* Cây quyết định (Decision Tree), K-Nearest Neighbors (KNN).
 
-### 2. Giải phẫu chi tiết các phương án SAI & Lưu ý quy ước Slide
-* **B. $n$ mẫu, mỗi mẫu có $m$ đặc trưng (Sai theo quy ước đề, nhưng cần biết khi đọc Slide):** Trong một số slide lý thuyết (như Slide Chương 2.1 Linear Regression và Chương 6.2 PCA), tác giả lại xoay ma trận lại đặt **mỗi mẫu là 1 cột** ($X \in \mathbb{R}^{d \times N}$). Tuy nhiên, trong câu trắc nghiệm 1.10 này, đề dùng quy ước chuẩn của lập trình và bảng dữ liệu là **hàng = mẫu, cột = đặc trưng** $\Rightarrow$ chọn **A**.
-* **C. $m$ đặc trưng và $n$ nhãn (Sai):** Ma trận đặc trưng $X$ chỉ chứa các biến đầu vào; vector nhãn đích $y$ (cỡ $m \times 1$) được tách riêng khỏi $X$.
-* **D. $m$ lớp và $n$ mẫu (Sai):** Kích thước của $X$ không trực tiếp biểu diễn số lượng lớp phân loại.
+### 4.2. Hàm mất mát (Loss Function)
 
----
+Làm sao máy tính biết dự đoán của nó đang "tốt" hay "tệ"? Ta cần một thước đo gọi là **Hàm mất mát $L(\mathbf{w})$** để đo độ sai lệch giữa giá trị dự đoán ($\hat{y}$) và giá trị thực tế ($y$).
+**Mục tiêu của mọi bài toán Học máy:** Tìm tham số $\mathbf{w}$ sao cho $L(\mathbf{w})$ **NHỎ NHẤT CÓ THỂ**.
 
-## Câu 1.11
+* **Cho bài toán Hồi quy:** Thường dùng **MSE (Mean Squared Error — Sai số bình phương trung bình)**:
+  $$
+  \text{MSE} = \frac{1}{N} \sum_{i=1}^{N} (y_i - \hat{y}_i)^2
+  $$
+  *Ví dụ tính tay:* Có 2 ngôi nhà có giá thực tế là $10$ tỷ và $5$ tỷ. Mô hình đoán là $8$ tỷ và $6$ tỷ.
+  $$\text{MSE} = \frac{(10 - 8)^2 + (5 - 6)^2}{2} = \frac{4 + 1}{2} = 2.5$$
+  *(Bình phương sai số giúp mọi sai số đều dương và phạt nặng hơn những dự đoán sai lệch quá lớn).*
 
-> **Đề bài:** Overfitting xảy ra khi:
-> - A. Mô hình quá đơn giản, không nắm được quy luật dữ liệu.
-> - **B. Mô hình học cả nhiễu trong tập huấn luyện, dự đoán kém trên dữ liệu mới.**
-> - C. Tập huấn luyện quá nhỏ nên không thể học.
-> - D. Tốc độ học quá cao khiến mô hình phân kỳ.
+* **Cho bài toán Phân lớp:** Thường dùng **Cross-Entropy** (cho Hồi quy Logistic, Mạng nơ-ron) hoặc **Hinge Loss** (cho SVM).
 
-**Đáp án đúng: B**
+### 4.3. Thuật toán tối ưu Hạ Gradient (Gradient Descent)
 
-### 1. Lý thuyết chuyên sâu về đáp án đúng (B)
-**Overfitting (Quá khớp / Học vẹt)** là căn bệnh phổ biến nhất trong Học máy. Dữ liệu huấn luyện luôn chứa **Quy luật thật (Signal) + Nhiễu ngẫu nhiên (Noise)**. Khi mô hình quá phức tạp (ví dụ đa thức bậc 16 cho 30 điểm, hoặc cây quyết định mọc quá sâu không cắt tỉa), nó cố gắng uốn lượn để đi xuyên qua từng điểm nhiễu một.
-* **Dấu hiệu nhận biết:** Lỗi trên tập huấn luyện ($E_{\text{train}}$) **rất thấp** (thậm chí sát $0$), nhưng lỗi trên tập kiểm định / kiểm tra ($E_{\text{val}} / E_{\text{test}}$) lại **rất cao**, làm khoảng cách tổng quát hóa $\Delta_{\text{gen}} = E_{\text{val}} - E_{\text{train}}$ phình to.
-* **Cách khắc phục:** Thu thập thêm dữ liệu, giảm độ phức tạp mô hình, dùng **Regularization** (LASSO L1, Ridge L2, Early Stopping), cắt tỉa cây (Pruning), hoặc dùng Ensemble (Bagging / Random Forest).
+Khi hàm mất mát quá phức tạp không thể giải tay bằng phương trình đạo hàm bằng $0$, ta dùng thuật toán lặp **Gradient Descent** để tìm đáy của hàm mất mát.
 
-### 2. Giải phẫu chi tiết các phương án SAI
-* **A. Mô hình quá đơn giản, không nắm được quy luật dữ liệu (Sai):** Đây là định nghĩa chính xác của **Underfitting (Thiếu khớp)** — khi đó cả lỗi Train lẫn lỗi Test đều cao.
-* **C. Tập huấn luyện quá nhỏ nên không thể học (Sai):** Dữ liệu ít là một *nguyên nhân* làm tăng nguy cơ Overfitting, nhưng mô hình vẫn học được (thậm chí càng dễ học thuộc lòng tập ít mẫu đó!).
-* **D. Tốc độ học quá cao khiến mô hình phân kỳ (Sai):** Đây là lỗi mất ổn định của thuật toán tối ưu Gradient Descent, khiến lỗi tăng vọt ngay trên chính tập Train.
+* **Ẩn dụ trực quan:** Hãy tưởng tượng bạn đang bị bịt mắt đứng trên sườn một ngọn núi (hàm mất mát cao) và muốn đi xuống đáy thung lũng thấp nhất (hàm mất mát nhỏ nhất).
+  * Bạn dùng chân cảm nhận **độ dốc (Gradient / Đạo hàm $\nabla L(w)$)** ngay dưới chân.
+  * Vì Gradient luôn chỉ hướng **đi lên dốc**, bạn sẽ bước một bước **ngược chiều Gradient** (dấu trừ $-$) để đi xuống dốc.
+  * Cứ lặp đi lặp lại cho đến khi mặt đất phẳng lì ($\nabla L(w) \approx 0$) thì dừng lại!
 
----
+* **Công thức cập nhật kinh điển:**
+  $$
+  w := w - \eta \nabla L(w)
+  $$
+  Trong đó:
+  * $w$: Tham số (trọng số) cần tối ưu.
+  * $\nabla L(w)$: Gradient (đạo hàm) của hàm mất mát tại $w$.
+  * $\eta$ (đọc là *eta*): **Tốc độ học (Learning Rate)** — số dương nhỏ quyết định **độ dài mỗi bước nhảy**.
 
-## Câu 1.12
+* **3 kịch bản sống còn của tốc độ học $\eta$:**
+  1. **$\eta$ quá nhỏ (ví dụ $0.00001$):** Bước nhảy bé tí như kiến bò $\implies$ Mô hình học cực kỳ chậm, tốn rất nhiều vòng lặp mới tới đáy.
+  2. **$\eta$ vừa đủ (ví dụ $0.01, 0.1$):** Hàm mất mát giảm đều đặn và hội tụ êm ái về đáy.
+  3. **$\eta$ quá lớn (ví dụ $10.0$):** Bước nhảy quá dài, nhảy vọt qua cả đáy thung lũng sang bên kia sườn núi cao hơn $\implies$ **Hàm mất mát dao động mạnh hoặc tăng vọt lên vô cùng (phân kỳ)**.
 
-> **Đề bài:** Thuật toán nào dưới đây là học có giám sát?
-> - A. K-means.
-> - B. PCA.
-> - **C. Cây quyết định (Decision Tree).**
-> - D. DBSCAN.
+### 4.4. Hai "căn bệnh" kinh điển: Underfitting và Overfitting
 
-**Đáp án đúng: C**
+Hãy tưởng tượng 3 học sinh cùng ôn thi môn Học máy để hiểu rõ bản chất của 3 trạng thái mô hình:
 
-### 1. Lý thuyết chuyên sâu về đáp án đúng (C)
-**Cây quyết định (Decision Tree — như ID3, C4.5, CART)** là thuật toán **Học có giám sát** tiêu biểu, giải được cả hai bài toán:
-* **Phân loại (Classification Tree):** Dùng nhãn lớp $y$ để tính **Entropy / Information Gain** (ID3) hoặc **chỉ số Gini** (CART) nhằm chọn câu hỏi phân nhánh làm các nút con thuần khiết nhất.
-* **Hồi quy (Regression Tree):** Dùng giá trị đích số thực $y$ để tính **mức giảm phương sai (Reduction in Variance / SSE)** và dự đoán trung bình cộng của $y$ tại nút lá.
-Vì mọi bước chọn nhánh chia đều bắt buộc phải nhìn vào cột nhãn $y$ nên Cây quyết định chắc chắn là học có giám sát.
-
-### 2. Giải phẫu chi tiết các phương án SAI
-* **A. K-means (Sai):** Học không giám sát — Phân cụm dựa trên khoảng cách Euclid tới tâm cụm.
-* **B. PCA — Principal Component Analysis (Sai):** Học không giám sát — Giảm chiều dữ liệu bằng cách tìm các hướng có phương sai lớn nhất của $X$ (không hề dùng nhãn $y$).
-* **D. DBSCAN (Sai):** Học không giám sát — Phân cụm dựa trên mật độ điểm trong bán kính $\varepsilon$ và ngưỡng `minPts`, tự động phát hiện điểm nhiễu.
+| Trạng thái | Ẩn dụ 3 kiểu học sinh | Train Error (Ôn ở nhà) | Test Error (Đi thi thật) | Nguyên nhân & Cách khắc phục |
+| :--- | :--- | :---: | :---: | :--- |
+| **Underfitting** *(Dưới khớp)* | **Học sinh lười học:** Không hiểu bài, làm bài tập ở nhà cũng sai mà đi thi thật cũng rớt. | **Cao** | **Cao** | Mô hình quá đơn giản, chưa nắm được quy luật.<br>**Khắc phục:** Dùng mô hình phức tạp hơn, thêm đặc trưng, huấn luyện lâu hơn. |
+| **Good Fit** *(Vừa khớp - Lý tưởng)* | **Học sinh học hiểu bản chất:** Làm bài ở nhà tốt, đi thi gặp đề mới vẫn giải ngon lành. | **Thấp** | **Thấp** | Mô hình nắm bắt đúng quy luật cốt lõi của dữ liệu. |
+| **Overfitting** *(Quá khớp / Học vẹt)* | **Học sinh học thuộc lòng từng con số:** Làm lại 10 bài mẫu ở nhà được 10 điểm, nhưng đi thi thầy đổi số liệu là bó tay! | **Rất thấp** *(gần 0%)* | **Rất cao** | Mô hình quá phức tạp, học thuộc cả **nhiễu (noise)** trong tập train.<br>**Khắc phục:** Thu thập thêm dữ liệu, giảm độ phức tạp mô hình, dùng **Regularization** (thêm số hạng phạt $\lambda R(w)$) hoặc **Early Stopping** (dừng sớm khi Validation Error bắt đầu tăng). |
 
 ---
 
-## Câu 1.13
+## 5. XÁC SUẤT & THUẬT TOÁN NAIVE BAYES
 
-> **Đề bài:** Học bán giám sát phù hợp nhất khi:
-> - A. Tất cả dữ liệu đã có nhãn đầy đủ.
-> - **B. Chỉ một phần nhỏ dữ liệu có nhãn, phần lớn không nhãn.**
-> - C. Hoàn toàn không có dữ liệu có nhãn.
-> - D. Máy học bằng cách thử và sai với môi trường.
+### 5.1. Định lý Bayes và Cách đọc ký hiệu chuẩn
 
-**Đáp án đúng: B**
+Định lý Bayes là công cụ toán học dùng để **cập nhật niềm tin (xác suất hậu nghiệm) khi ta nhận được một bằng chứng mới**:
 
-### 1. Lý thuyết chuyên sâu về đáp án đúng (B)
-**Học bán giám sát (Semi-supervised Learning)** nằm ở giữa Học có giám sát và Học không giám sát. Trong thực tế, việc thu thập dữ liệu thô ($X$) thường rất rẻ và nhanh (hàng triệu bức ảnh X-quang, hàng triệu văn bản web), nhưng việc **thuê chuyên gia gán nhãn ($y$)** lại cực kỳ đắt đỏ và tốn thời gian.
-* **Bối cảnh phù hợp:** Có một tập nhỏ dữ liệu đã gán nhãn $\mathcal{D}_L = \{(x_i, y_i)\}$ (ví dụ $100$ ảnh đã được bác sĩ chẩn đoán) kết hợp với một kho khổng lồ dữ liệu chưa gán nhãn $\mathcal{D}_U = \{x_j\}$ (ví dụ $10.000$ ảnh thô).
-* **Cách hoạt động:** Dùng phần có nhãn để định hướng ranh giới lớp, đồng thời tận dụng cấu trúc phân bố/cụm tự nhiên của phần chưa có nhãn (ví dụ kỹ thuật tự gán nhãn giả — *pseudo-labeling*) để tinh chỉnh ranh giới phân loại sắc nét hơn.
-* **Lưu ý giới hạn:** Nếu các cụm tự nhiên trong $X$ không khớp với ranh giới lớp thật, việc gán nhãn giả sai có thể làm mô hình tệ đi.
+$$
+P(A \mid B) = \frac{P(B \mid A) \cdot P(A)}{P(B)}
+$$
 
-### 2. Giải phẫu chi tiết các phương án SAI
-* **A. Tất cả dữ liệu đã có nhãn đầy đủ (Sai):** Khi đã có đủ nhãn cho $100\%$ mẫu, ta dùng thẳng **Học có giám sát** đầy đủ.
-* **C. Hoàn toàn không có dữ liệu có nhãn (Sai):** Khi không có bất kỳ nhãn nào, ta phải dùng **Học không giám sát**.
-* **D. Máy học bằng cách thử và sai với môi trường (Sai):** Đây là định nghĩa của **Học tăng cường (Reinforcement Learning)** — học chính sách hành động qua phần thưởng/phạt tích lũy (ví dụ: chơi cờ vây AlphaGo, điều khiển robot).
+Trong đó:
+* $P(A \mid B)$: **Xác suất hậu nghiệm (Posterior)** — Xác suất $A$ xảy ra **khi đã biết** $B$ xảy ra.
+* $P(B \mid A)$: **Khả năng (Likelihood)** — Xác suất thấy bằng chứng $B$ nếu $A$ đúng.
+* $P(A)$: **Xác suất tiên nghiệm (Prior)** — Xác suất ban đầu của $A$ trước khi có bằng chứng $B$.
+* $P(B)$: **Bằng chứng (Evidence)** — Xác suất chung của $B$.
 
----
+> **Cạm bẫy trắc nghiệm cực hay gặp:**
+> Luôn nhớ: Trong ký hiệu $P(\text{Cái cần tính} \mid \text{Điều kiện đã biết})$, vế **đứng sau dấu gạch đứng `|`** là điều kiện đã biết trước!
+> * $P(\text{"mua"} \mid \text{Spam})$ = Xác suất từ `"mua"` xuất hiện **với điều kiện** email đó là Spam.
+> * $P(\text{Spam} \mid \text{"mua"})$ = Xác suất email là Spam **khi đã thấy** từ `"mua"` xuất hiện.
 
-## Câu 1.14
+### 5.2. Thuật toán Naive Bayes hoạt động thế nào?
 
-> **Đề bài:** Tích vô hướng của hai vector càng lớn khi chúng:
-> - A. Càng khác hướng.
-> - B. Vuông góc.
-> - **C. Càng cùng hướng và có độ lớn lớn.**
-> - D. Một trong hai là vector không.
+* **Bản chất:** Thuật toán **Học có giám sát — Phân lớp**, ứng dụng trực tiếp Định lý Bayes.
+* **Tại sao gọi là "Naive" (Ngây thơ)?**
+  Vì nó đưa ra một giả định rất mạnh: **Tất cả các đặc trưng đầu vào đều độc lập có điều kiện với nhau khi đã biết lớp (label)**.
+  * *Ví dụ:* Khi phân loại email chứa cụm từ `"trúng thưởng"`, Naive Bayes giả định sự xuất hiện của từ `"trúng"` và từ `"thưởng"` là hoàn toàn độc lập (không liên quan gì nhau) khi đã biết đó là Spam. Dù thực tế hơi "ngây thơ", giả định này giúp công thức tính xác suất tách thành phép nhân cực kỳ đơn giản và chạy **siêu nhanh** trên hàng triệu văn bản!
 
-**Đáp án đúng: C**
+### 5.3. Ví dụ chạy tay: Lọc Email Spam bằng Naive Bayes & Làm mượt Laplace
 
-### 1. Lý thuyết chuyên sâu về đáp án đúng (C)
-Cho hai vector cùng số chiều $x, z \in \mathbb{R}^d$. **Tích vô hướng (Dot product / Inner product)** có hai cách viết tương đương — đại số và hình học:
+Giả sử bạn có tập dữ liệu huấn luyện cực nhỏ gồm **4 email** với bộ từ điển gồm $|V| = 4$ từ: `{"trúng", "tiền", "họp", "dự án"}`.
 
-$$x^T z = \sum_{j=1}^d x_j z_j = \|x\|_2 \, \|z\|_2 \, \cos\theta$$
+* **2 Email Spam (Lớp 1):**
+  1. `"trúng tiền"`
+  2. `"trúng trúng tiền"`
+  $\implies$ Tổng số từ trong Spam = $5$ từ (`"trúng"` xuất hiện $3$ lần, `"tiền"` xuất hiện $2$ lần, `"họp"` = $0$, `"dự án"` = $0$).
+  $\implies$ Xác suất tiên nghiệm: $P(\text{Spam}) = \frac{2}{4} = 0.5$.
 
-Trong đó $\theta \in [0^\circ, 180^\circ]$ là góc hợp bởi hai mũi tên $x$ và $z$. Nhìn vào vế phải $\|x\|_2 \|z\|_2 \cos\theta$, ta thấy tích vô hướng phụ thuộc đồng thời vào **hai yếu tố**:
-1. **Hướng ($\cos\theta$):** Khi hai vector càng cùng hướng ($\theta \to 0^\circ$), $\cos\theta$ tiến tới giá trị cực đại là $+1$.
-2. **Độ dài ($\|x\|_2$ và $\|z\|_2$):** Độ dài hai vector càng lớn thì tích $\|x\|_2 \|z\|_2$ càng lớn.
+* **2 Email Thường / Ham (Lớp 0):**
+  3. `"họp dự án"`
+  4. `"họp tiền dự án"`
+  $\implies$ Tổng số từ trong Ham = $5$ từ (`"họp"` = $2$, `"dự án"` = $2$, `"tiền"` = $1$, `"trúng"` = $0$).
+  $\implies$ Xác suất tiên nghiệm: $P(\text{Ham}) = \frac{2}{4} = 0.5$.
 
-$\Rightarrow$ Do đó, tích vô hướng nhận giá trị dương càng lớn khi hai vector **càng cùng hướng VÀ có độ lớn càng lớn**.
+**Câu hỏi:** Một email mới đến có nội dung: **`"trúng họp"`**. Nó là Spam hay Ham?
 
-**Ứng dụng trong Học máy:** Tích vô hướng là phép tính lõi của Hồi quy tuyến tính ($w^T x + b$), Perceptron, SVM, Mạng nơ-ron và đo độ tương đồng góc Cosine ($\cos\theta = \frac{x^T z}{\|x\|_2 \|z\|_2}$).
+#### Tình huống 1: KHÔNG dùng Làm mượt Laplace (Thảm họa xác suất bằng 0!)
+* Tính điểm cho **Spam**:
+  $$P(\text{Spam}) \times P(\text{"trúng"} \mid \text{Spam}) \times P(\text{"họp"} \mid \text{Spam}) = 0.5 \times \frac{3}{5} \times \frac{0}{5} = \mathbf{0}$$
+* Tính điểm cho **Ham**:
+  $$P(\text{Ham}) \times P(\text{"trúng"} \mid \text{Ham}) \times P(\text{"họp"} \mid \text{Ham}) = 0.5 \times \frac{0}{5} \times \frac{2}{5} = \mathbf{0}$$
+$\implies$ **Bó tay!** Chỉ vì một từ chưa từng xuất hiện trong lớp đó mà xác suất bằng $0$, làm triệt tiêu toàn bộ phép nhân!
 
-### 2. Giải phẫu chi tiết các phương án SAI
-* **A. Càng khác hướng (Sai):** Khi góc $\theta$ mở rộng tiến về $180^\circ$ (ngược hướng), $\cos\theta$ giảm dần từ $+1$ xuống $-1$, khiến tích vô hướng giảm xuống âm.
-* **B. Vuông góc (Sai):** Khi hai vector vuông góc ($\theta = 90^\circ$), $\cos 90^\circ = 0 \Rightarrow x^T z = 0$. *(Ví dụ:* $x = (3, 4)^T$ *và* $z = (4, -3)^T$ *có* $x^T z = 3(4) + 4(-3) = 0$*).*
-* **D. Một trong hai là vector không (Sai):** Nếu $x = 0$ hoặc $z = 0$ thì $\|x\|_2 = 0$ (hoặc $\|z\|_2 = 0$), dẫn tới $x^T z = 0$.
+#### Tình huống 2: DÙNG Làm mượt Laplace (Laplace Smoothing)
+Ta cộng thêm **$1$** vào tử số và cộng thêm **$|V| = 4$** (số lượng từ trong từ điển) vào mẫu số:
+$$P(w_i \mid c) = \frac{\text{count}(w_i, c) + 1}{\text{Tổng số từ trong lớp } c + |V|}$$
 
----
+* Tính lại điểm cho **Spam**:
+  $$0.5 \times \frac{3 + 1}{5 + 4} \times \frac{0 + 1}{5 + 4} = 0.5 \times \frac{4}{9} \times \frac{1}{9} = \frac{2}{81} \approx \mathbf{0.0247}$$
+* Tính lại điểm cho **Ham**:
+  $$0.5 \times \frac{0 + 1}{5 + 4} \times \frac{2 + 1}{5 + 4} = 0.5 \times \frac{1}{9} \times \frac{3}{9} = \frac{1.5}{81} \approx \mathbf{0.0185}$$
 
-## Câu 1.15
-
-> **Đề bài:** Chuẩn $L_2$ của một vector dùng để đo:
-> - A. Tổng các phần tử của vector.
-> - **B. Độ dài Euclid của vector.**
-> - C. Phần tử lớn nhất.
-> - D. Số phần tử khác 0.
-
-**Đáp án đúng: B**
-
-### 1. Lý thuyết chuyên sâu về đáp án đúng (B)
-**Chuẩn $L_2$ (hay Chuẩn Euclid — Euclidean norm)** của vector $x = [x_1, x_2, \dots, x_d]^T \in \mathbb{R}^d$ được định nghĩa là căn bậc hai của tổng bình phương các tọa độ (mở rộng định lý Pythagore sang $d$ chiều):
-
-$$\|x\|_2 = \sqrt{x^T x} = \sqrt{x_1^2 + x_2^2 + \dots + x_d^2}$$
-
-* **Ý nghĩa hình học:** Đo **độ dài thẳng (độ dài Euclid)** của mũi tên nối từ gốc tọa độ $0$ tới điểm $x$. Từ chuẩn $L_2$ ta suy ra khoảng cách Euclid giữa hai mẫu $x$ và $z$ là $\|x - z\|_2$.
-* **Ví dụ tính tay:** Cho $x = (3, -4)^T$. Ta bình phương từng tọa độ trước khi cộng: $\|x\|_2 = \sqrt{3^2 + (-4)^2} = \sqrt{9 + 16} = \sqrt{25} = 5$.
-* **Vai trò trong Học máy:** Xuất hiện trong hàm mất mát MSE ($\|Xw - y\|_2^2$), phạt điều chuẩn Ridge ($\lambda \|w\|_2^2$), độ rộng lề SVM ($2 / \|w\|_2$), và khoảng cách K-means / DBSCAN.
-
-### 2. Giải phẫu chi tiết các phương án SAI (Các loại chuẩn khác hay hỏi thi!)
-* **A. Tổng các phần tử của vector (Sai):** Tổng thô $\sum x_j$ có thể bị âm dương triệt tiêu thành $0$ dù vector khác $0$ (ví dụ $(2, -2)^T$ có tổng bằng $0$ nhưng độ dài là $\sqrt{8}$). Nếu lấy tổng **trị tuyệt đối** $\sum |x_j|$ thì đó là **Chuẩn $L_1$** (dùng trong LASSO).
-* **C. Phần tử lớn nhất (Sai):** Nếu lấy trị tuyệt đối lớn nhất $\max_j |x_j|$ thì đó là **Chuẩn $L_\infty$ (Chuẩn vô cùng / Max norm)**.
-* **D. Số phần tử khác 0 (Sai):** Đếm số tọa độ khác $0$ gọi là **giả chuẩn $L_0$** ($\|x\|_0$), dùng để đo độ thưa (sparsity) của vector.
+$\implies$ Vì $0.0247 > 0.0185$, máy tự tin kết luận email `"trúng họp"` là **SPAM**! Không còn bị lỗi nhân với $0$ nữa.
 
 ---
 
-## Câu 1.16
+## 6. TOÁN HỌC NỀN TẢNG CHO HỌC MÁY (ĐẠI SỐ TUYẾN TÍNH DỄ HIỂU)
 
-> **Đề bài:** Trong bài toán lọc spam, ký hiệu $P(\text{“mua”} \mid \text{Spam})$ biểu thị:
-> - A. Xác suất một email là spam.
-> - B. Xác suất từ “mua” xuất hiện trong bất kỳ email nào.
-> - **C. Xác suất từ “mua” xuất hiện với điều kiện email đó là spam.**
-> - D. Xác suất email là spam khi thấy từ “mua”.
+Máy tính không hiểu "ngôi nhà", "bức ảnh" hay "bài báo" — nó chỉ hiểu **CON SỐ**. Đại số tuyến tính là ngôn ngữ để gói gọn toàn bộ dữ liệu đó vào **Vector** và **Ma trận**.
 
-**Đáp án đúng: C**
+### 6.1. Vector và Ma trận dữ liệu $\mathbf{X} \in \mathbb{R}^{m \times n}$
 
-### 1. Lý thuyết chuyên sâu về đáp án đúng (C)
-Trong ký hiệu xác suất có điều kiện $P(A \mid B)$:
-* Dấu gạch đứng `|` đọc là **"với điều kiện đã biết..."** (given).
-* **Quy tắc vàng không bao giờ đọc ngược:** Luôn đọc **vế bên phải dấu `|` trước** (đó là giả thiết đã biết chắc chắn), rồi mới đọc **vế bên trái** (đó là sự kiện đang hỏi xác suất).
+* **Vector hàng:** Nằm ngang, $\mathbf{x} = [x_1, x_2, \dots, x_n]$ (kích thước $1 \times n$).
+* **Vector cột:** Nằm dọc, $\mathbf{x} = \begin{bmatrix} x_1 \\ x_2 \\ \vdots \\ x_n \end{bmatrix} \in \mathbb{R}^n$ (kích thước $n \times 1$).
+* **Ma trận dữ liệu chuẩn $\mathbf{X} \in \mathbb{R}^{m \times n}$:**
+  * $m$ **hàng** = $m$ **mẫu dữ liệu (samples)**.
+  * $n$ **cột** = $n$ **đặc trưng (features)**.
+  * $x_{ij}$ = giá trị ở **hàng $i$, cột $j$** (đặc trưng thứ $j$ của mẫu thứ $i$).
 
-Áp dụng vào $P(\text{“mua”} \mid \text{Spam})$:
-* Vế phải (`Spam`): Ta **đã biết chắc chắn** email này nằm trong nhóm thư rác.
-* Vế trái (`“mua”`): Ta hỏi xác suất xuất hiện của từ “mua” trong nhóm thư rác đó.
-* Trong Định lý Bayes và Naive Bayes, đại lượng này chính là **Hợp lý (Likelihood)**, được ước lượng bằng cách đếm tần suất từ “mua” trong tập các email Spam lúc huấn luyện.
+* **Ví dụ:** Dữ liệu của $3$ sinh viên ($m=3$), mỗi sinh viên có $2$ đặc trưng là `[Số giờ học, Điểm chuyên cần]` ($n=2$):
+  $$
+  \mathbf{X} = \begin{bmatrix} 2 & 8 \\ 5 & 9 \\ 1 & 6 \end{bmatrix} \in \mathbb{R}^{3 \times 2}
+  $$
+  Ở đây, $x_{21} = 5$ là số giờ học của sinh viên thứ 2.
 
-### 2. Giải phẫu chi tiết các phương án SAI
-* **A. Xác suất một email là spam (Sai):** Ký hiệu đúng là $P(\text{Spam})$ — đây là **xác suất tiên nghiệm (Prior)**.
-* **B. Xác suất từ “mua” xuất hiện trong bất kỳ email nào (Sai):** Ký hiệu đúng là $P(\text{“mua”})$ — đây là **xác suất biên (Marginal probability / Evidence)**.
-* **D. Xác suất email là spam khi thấy từ “mua” (Sai):** Đây là chiều điều kiện **ngược lại**, ký hiệu đúng phải là $P(\text{Spam} \mid \text{“mua”})$ — đây là **xác suất hậu nghiệm (Posterior)** cần tính bằng Định lý Bayes!
+### 6.2. Chuyển vị ma trận (Transpose)
+Ký hiệu $\mathbf{A}^T$: Biến **hàng thành cột** và **cột thành hàng**. Nếu $\mathbf{A} \in \mathbb{R}^{m \times n}$ thì $\mathbf{A}^T \in \mathbb{R}^{n \times m}$.
+$$
+\mathbf{A} = \begin{bmatrix} 1 & 2 & 3 \\ 4 & 5 & 6 \end{bmatrix} \implies \mathbf{A}^T = \begin{bmatrix} 1 & 4 \\ 2 & 5 \\ 3 & 6 \end{bmatrix}
+$$
+*Nếu một ma trận vuông có $\mathbf{A}^T = \mathbf{A}$, ta gọi nó là **ma trận đối xứng**.*
 
----
+### 6.3. Tích vô hướng (Dot Product) — Thước đo độ tương đồng
+Cho hai vector $\mathbf{u}, \mathbf{v} \in \mathbb{R}^n$, tích vô hướng trả về **một con số thực duy nhất**:
+$$
+\mathbf{u}^T \mathbf{v} = \sum_{i=1}^{n} u_i v_i = \|\mathbf{u}\|_2 \cdot \|\mathbf{v}\|_2 \cdot \cos(\theta)
+$$
+*(với $\theta$ là góc giữa hai vector).*
 
-## Câu 1.17
+* **Ví dụ tính tay:** $\mathbf{u} = [2, 3]^T$ và $\mathbf{v} = [4, 1]^T \implies \mathbf{u}^T \mathbf{v} = (2 \times 4) + (3 \times 1) = 8 + 3 = \mathbf{11}$.
+* **Ý nghĩa hình học cực kỳ quan trọng trong Học máy:**
+  * Tích vô hướng **càng lớn** khi hai vector **càng cùng hướng** ($\theta \to 0^\circ \implies \cos\theta \to 1$) và có **độ lớn càng lớn**.
+  * Nếu hai vector **vuông góc** ($\theta = 90^\circ \implies \cos\theta = 0$), tích vô hướng **bằng $0$**.
+  * Nếu hai vector **ngược hướng** ($\theta = 180^\circ \implies \cos\theta = -1$), tích vô hướng mang giá trị **âm**.
 
-> **Đề bài:** Ứng dụng nào sau đây không điển hình cho học máy?
-> - A. Nhận dạng khuôn mặt trong ảnh.
-> - B. Dịch tự động văn bản.
-> - **C. Biên dịch tài liệu bằng cách tra từ điển thủ công.**
-> - D. Phát hiện giao dịch gian lận.
+### 6.4. Chuẩn $L_2$ của Vector (Norm 2) — Thước đo độ dài
+Ký hiệu $\|\mathbf{x}\|_2$, dùng để đo **độ dài Euclid** của vector (chính là mở rộng của định lý Pytago trong không gian nhiều chiều):
+$$
+\|\mathbf{x}\|_2 = \sqrt{x_1^2 + x_2^2 + \dots + x_n^2} \quad \text{và} \quad \|\mathbf{x}\|_2^2 = \mathbf{x}^T \mathbf{x}
+$$
+* **Ví dụ tính tay:** Với $\mathbf{x} = [3, 4]^T \implies \|\mathbf{x}\|_2 = \sqrt{3^2 + 4^2} = \sqrt{25} = \mathbf{5}$.
 
-**Đáp án đúng: C**
-
-### 1. Lý thuyết chuyên sâu về đáp án đúng (C)
-Học máy chỉ thực sự cần thiết và phát huy sức mạnh khi bài toán **quá phức tạp để con người viết hết luật cứng**, hoặc quy luật thay đổi liên tục theo thời gian, buộc máy tính phải tự rút ra mẫu hình (patterns) từ dữ liệu lớn.
-
-**Biên dịch tài liệu bằng cách tra từ điển thủ công** hoàn toàn do con người thực hiện theo quy tắc tra cứu có sẵn (1-1), không có mô hình toán học nào được huấn luyện từ dữ liệu và không có quá trình máy tự cải thiện hiệu năng $P$ nhờ kinh nghiệm $E$ $\Rightarrow$ không phải ứng dụng của Học máy.
-
-### 2. Giải phẫu chi tiết các phương án SAI (3 ứng dụng kinh điển của Học máy)
-* **A. Nhận dạng khuôn mặt trong ảnh (Đúng là ML):** Ảnh khuôn mặt có hàng chục nghìn pixel biến đổi theo ánh sáng, góc nghiêng, biểu cảm — không thể viết lệnh `if-else` thủ công; máy phải học đặc trưng (như Eigenfaces/PCA hoặc mạng CNN) từ kho ảnh mẫu.
-* **B. Dịch tự động văn bản (Đúng là ML):** Ngôn ngữ tự nhiên giàu ngữ cảnh và ẩn dụ; các hệ thống dịch máy hiện đại (Neural Machine Translation / Transformer) học từ hàng triệu cặp câu song ngữ.
-* **D. Phát hiện giao dịch gian lận (Đúng là ML):** Thủ đoạn gian lận thẻ tín dụng biến hóa liên tục; hệ thống dùng Học có giám sát (Phân loại) hoặc Phát hiện bất thường để học từ lịch sử giao dịch đã xác minh.
-
----
-
-## Câu 1.18
-
-> **Đề bài:** Nếu tốc độ học $\eta$ quá lớn, điều gì thường xảy ra với hạ gradient?
-> - A. Hàm mất mát giảm đều và ổn định.
-> - **B. Hàm mất mát dao động mạnh hoặc phân kỳ.**
-> - C. Mô hình tự điều chỉnh $\eta$.
-> - D. Mô hình chuyển sang trạng thái underfitting.
-
-**Đáp án đúng: B**
-
-### 1. Lý thuyết chuyên sâu về đáp án đúng (B)
-Trong Gradient Descent, bước cập nhật là $w_{t+1} = w_t - \eta \nabla L(w_t)$. Công thức này dựa trên xấp xỉ tuyến tính cục bộ (khai triển Taylor bậc nhất), vốn chỉ đảm bảo làm giảm hàm mất mát khi bước nhảy $\eta$ đủ nhỏ.
-
-**Chứng minh trực quan bằng ví dụ tính tay:**
-Xét hàm parabol đơn giản $f(x) = x^2$ (đáy cực tiểu duy nhất tại $x^* = 0$), có đạo hàm $f'(x) = 2x$. Bước lặp Gradient Descent là:
-$$x_{t+1} = x_t - \eta (2x_t) = (1 - 2\eta) x_t$$
-Xuất phát từ $x_0 = 2$:
-* Nếu chọn **$\eta = 0{,}8$** (hơi lớn, $0{,}5 < \eta < 1$): $x_1 = -1{,}2 \to x_2 = +0{,}72 \to x_3 = -0{,}432$ (**dao động zíc-zắc** qua lại hai bờ đáy).
-* Nếu chọn **$\eta = 1{,}5$** (quá lớn, $\eta > 1$): $x_1 = -4 \to x_2 = +8 \to x_3 = -16 \dots$ giá trị $f(x_t) = x_t^2$ bùng nổ $4 \to 16 \to 64 \to 256 \to +\infty$ (**phân kỳ hoàn toàn!**).
-
-### 2. Giải phẫu chi tiết các phương án SAI
-* **A. Hàm mất mát giảm đều và ổn định (Sai):** Chỉ xảy ra khi chọn tốc độ học $\eta$ dương và **đủ nhỏ hợp lý** trên hàm trơn.
-* **C. Mô hình tự điều chỉnh $\eta$ (Sai):** Trong thuật toán Gradient Descent cơ bản, $\eta$ là hằng số cố định do người dùng đặt trước (muốn tự điều chỉnh phải dùng các thuật toán tối ưu nâng cao như AdaGrad, RMSProp, Adam hoặc dùng lịch giảm tốc độ học *learning rate schedule*).
-* **D. Mô hình chuyển sang trạng thái underfitting (Sai):** Underfitting là lỗi do *kiến trúc mô hình quá đơn giản*, còn $\eta$ quá lớn là lỗi *mất ổn định của quá trình tối ưu hóa*.
+### 6.5. Hệ cơ sở đơn vị & Hàm Trace (Vết ma trận)
+* **Hệ cơ sở đơn vị:** Tập các vector $\mathbf{e}_1 = [1, 0, \dots, 0]^T, \dots, \mathbf{e}_D = [0, 0, \dots, 1]^T$. Mọi vector $\mathbf{x}$ đều viết được thành $\mathbf{x} = x_1 \mathbf{e}_1 + \dots + x_D \mathbf{e}_D$.
+* **Hàm Trace:** Chỉ dùng cho **ma trận vuông**, tính **tổng các phần tử trên đường chéo chính**: $\text{trace}(\mathbf{A}) = \sum_{i=1}^n a_{ii}$.
+  * Tính chất hay dùng: $\text{trace}(\mathbf{A}) = \text{trace}(\mathbf{A}^T)$; $\text{trace}(\mathbf{AB}) = \text{trace}(\mathbf{BA})$; và $\text{trace}(\mathbf{A})$ bằng tổng tất cả các trị riêng của $\mathbf{A}$.
 
 ---
 
-## Câu 1.19
+## 7. CÔNG CỤ LẬP TRÌNH PYTHON CHO HỌC MÁY
 
-> **Đề bài:** Mục tiêu chính của giảm chiều dữ liệu là:
-> - A. Tăng số lượng đặc trưng.
-> - **B. Giảm số chiều nhưng vẫn giữ được thông tin quan trọng, giảm nhiễu.**
-> - C. Gom dữ liệu thành các cụm.
-> - D. Chuyển bài toán hồi quy thành phân loại.
+Python là ngôn ngữ số 1 cho Học máy nhờ 4 thư viện trụ cột:
+1. **NumPy (`numpy`):** Xử lý mảng, vector, ma trận và đại số tuyến tính siêu tốc.
+2. **Pandas (`pandas`):** Đọc, làm sạch và xử lý dữ liệu dạng bảng (CSV, Excel).
+3. **Matplotlib (`matplotlib`):** Vẽ biểu đồ trực quan hóa dữ liệu và quá trình học.
+4. **Scikit-learn (`sklearn`):** Thư viện chứa sẵn hầu hết các thuật toán Học máy cổ điển (Linear Regression, Logistic Regression, K-means, SVM, Decision Tree, Naive Bayes...).
 
-**Đáp án đúng: B**
+**Đoạn code minh họa các phép toán Đại số tuyến tính bằng NumPy:**
+```python
+import numpy as np
 
-### 1. Lý thuyết chuyên sâu về đáp án đúng (B)
-**Giảm chiều dữ liệu (Dimensionality Reduction)** — tiêu biểu là thuật toán **PCA** (Chương 6) — biến đổi dữ liệu từ không gian gốc có rất nhiều đặc trưng $D$ chiều (ví dụ ảnh khuôn mặt $116 \times 98 = 11.368$ pixel) xuống một không gian mới gọn hơn chỉ có $K$ chiều ($K \ll D$, ví dụ $K = 100$).
+# 1. Tạo ma trận dữ liệu X (3 mẫu, 2 đặc trưng)
+X = np.array([
+    [2, 8],
+    [5, 9],
+    [1, 6]
+])
+print("Kích thước ma trận X:", X.shape)       # Output: (3, 2)
+print("Ma trận chuyển vị X^T:\n", X.T)        # Kích thước (2, 3)
 
-**Bốn lợi ích cốt lõi của giảm chiều dữ liệu:**
-1. **Giữ lại thông tin quan trọng nhất:** Loại bỏ các chiều dư thừa, trùng lặp hoặc tương quan mạnh nhau (trong PCA là giữ lại các trục có tổng phương sai lớn nhất).
-2. **Giảm nhiễu (Denoising):** Các chiều có phương sai cực nhỏ thường chứa nhiễu đo đạc; bỏ chúng đi giúp mô hình phía sau tổng quát hóa tốt hơn.
-3. **Tiết kiệm bộ nhớ và tăng tốc huấn luyện:** Giảm mạnh chi phí tính toán và tránh "lời nguyền số chiều" (*Curse of Dimensionality*).
-4. **Trực quan hóa dữ liệu:** Nén dữ liệu nhiều chiều xuống 2D hoặc 3D để con người quan sát được bằng mắt.
+# 2. Tính tích vô hướng (Dot Product) của 2 vector
+u = np.array([2, 3])
+v = np.array([4, 1])
+dot_product = np.dot(u, v)
+print("Tích vô hướng u.v =", dot_product)     # Output: 11
 
-*(Lưu ý khi thi vấn đáp: Giảm chiều không giám sát như PCA không nhìn nhãn $y$, nên đôi khi có thể vô tình bỏ mất một chiều biến thiên nhỏ nhưng lại chứa tín hiệu phân lớp quan trọng!)*
-
-### 2. Giải phẫu chi tiết các phương án SAI
-* **A. Tăng số lượng đặc trưng (Sai):** Đây là chiều biến đổi ngược lại (ví dụ tạo thêm đặc trưng đa thức $x^2, x^3$ trong Polynomial Regression).
-* **C. Gom dữ liệu thành các cụm (Sai):** Đây là mục tiêu của bài toán **Phân cụm (Clustering)** (như K-means, DBSCAN), gán nhãn nhóm chứ không nhất thiết giảm số tọa độ của mẫu.
-* **D. Chuyển bài toán hồi quy thành phân loại (Sai):** Giảm chiều chỉ biến đổi ma trận đầu vào $X$, không thay đổi bản chất biến mục tiêu $y$.
+# 3. Tính chuẩn L2 (Độ dài Euclid) của vector
+x = np.array([3, 4])
+norm_l2 = np.linalg.norm(x)
+print("Chuẩn L2 của x =", norm_l2)            # Output: 5.0
+```
 
 ---
 
-## Câu 1.20
+## 8. GIẢI CHI TIẾT 20 CÂU HỎI TRẮC NGHIỆM CHƯƠNG 1
 
-> **Đề bài:** Phát biểu nào đúng về Naive Bayes?
-> - A. Nó giả định các đặc trưng phụ thuộc lẫn nhau.
-> - B. Nó không thể dùng cho dữ liệu văn bản.
-> - **C. Nó dựa trên Định lý Bayes và giả định các đặc trưng độc lập có điều kiện với lớp.**
-> - D. Nó là thuật toán học không giám sát.
+**Câu 1.1:** Theo Tom Mitchell, một chương trình được xem là “học” nếu nó cải thiện hiệu năng nhờ vào:
+* A. Tăng số lượng lõi CPU.
+* B. Tăng dung lượng RAM.
+* **C. Kinh nghiệm E thu thập từ dữ liệu.**
+* D. Được lập trình thêm các câu lệnh if-else.
+* **Giải thích:** Định nghĩa $(T, P, E)$ khẳng định máy học cải thiện hiệu năng $P$ ở nhiệm vụ $T$ thông qua **kinh nghiệm $E$** (dữ liệu). A và B là nâng cấp phần cứng; D là lập trình truyền thống.
 
-**Đáp án đúng: C**
+**Câu 1.2:** Bài toán dự đoán giá cổ phiếu (một con số cụ thể) thuộc loại nào trong học có giám sát?
+* A. Phân loại nhị phân.
+* B. Phân loại đa lớp.
+* **C. Hồi quy.**
+* D. Phân cụm.
+* **Giải thích:** Giá cổ phiếu là một **số thực liên tục**, nên đây là bài toán **Hồi quy (Regression)**.
 
-### 1. Lý thuyết chuyên sâu về đáp án đúng (C)
-**Naive Bayes** là một bộ phân loại xác suất thuộc nhóm **Học có giám sát**, xây dựng trực tiếp từ **Định lý Bayes**.
+**Câu 1.3:** Trong học có giám sát, tập dữ liệu huấn luyện luôn bao gồm:
+* A. Chỉ các vector đặc trưng.
+* **B. Các cặp (đặc trưng, nhãn).**
+* C. Các nhãn được sinh ngẫu nhiên.
+* D. Không cần dữ liệu.
+* **Giải thích:** Học có giám sát bắt buộc có cả đầu vào (đặc trưng $\mathbf{x}_i$) và đáp án đúng (nhãn $y_i$) để mô hình học ánh xạ $\mathbf{x} \to y$.
 
-Tại sao lại có chữ **“Naive” (Ngây thơ)** trong tên gọi?
-Khi mẫu $x = (x_1, x_2, \dots, x_d)$ có hàng trăm đặc trưng (ví dụ hàng trăm từ trong một email), việc ước lượng xác suất đồng thời $P(x_1, x_2, \dots, x_d \mid c)$ là bất khả thi vì số tổ hợp bùng nổ theo hàm mũ. Naive Bayes đưa ra **giả định "ngây thơ"**: *khi đã biết nhãn lớp $c$, các đặc trưng $x_1, \dots, x_d$ xuất hiện **độc lập có điều kiện** với nhau*. Nhờ đó, xác suất đồng thời tách gọn thành tích các xác suất thành phần:
+**Câu 1.4:** Phát biểu nào sau đây là đúng về học không giám sát?
+* A. Yêu cầu toàn bộ dữ liệu phải có nhãn.
+* B. Mục tiêu là dự đoán nhãn cho dữ liệu mới.
+* **C. Máy tự tìm cấu trúc ẩn bên trong dữ liệu không có nhãn.**
+* D. Luôn cho kết quả kém hơn học có giám sát.
+* **Giải thích:** Học không giám sát hoạt động trên dữ liệu không có nhãn, nhằm tự khám phá cấu trúc ẩn (phân cụm, giảm chiều).
 
-$$P(x_1, x_2, \dots, x_d \mid c) = \prod_{j=1}^d P(x_j \mid c)$$
+**Câu 1.5:** Thuật toán K-means thuộc nhóm:
+* A. Học có giám sát - hồi quy.
+* B. Học có giám sát - phân loại.
+* **C. Học không giám sát - phân cụm.**
+* D. Học tăng cường.
+* **Giải thích:** K-means là thuật toán phân cụm (Clustering) tiêu biểu nhất của Học không giám sát, chia dữ liệu không nhãn thành $K$ cụm.
 
-Từ đó, quy tắc dự đoán lớp $\hat{c}$ của Naive Bayes là:
-$$\hat{c} = \arg\max_c \, P(c) \prod_{j=1}^d P(x_j \mid c) \iff \hat{c} = \arg\max_c \left[ \log P(c) + \sum_{j=1}^d \log P(x_j \mid c) \right]$$
+**Câu 1.6:** Định lý Bayes được dùng để:
+* A. Tính khoảng cách Euclid giữa hai điểm.
+* **B. Ước lượng xác suất hậu nghiệm dựa trên bằng chứng mới.**
+* C. Tối thiểu hóa hàm mất mát MSE.
+* D. Nhân hai ma trận lớn.
+* **Giải thích:** Công thức $P(A \mid B) = \frac{P(B \mid A)P(A)}{P(B)}$ cho phép tính xác suất hậu nghiệm $P(A \mid B)$ khi có bằng chứng $B$.
 
-*(Lấy $\log$ để đổi phép nhân thành phép cộng, tránh lỗi tràn số dưới — underflow — khi nhân hàng trăm xác suất nhỏ trên máy tính, đồng thời kết hợp làm mượt Laplace để tránh nhân với số $0$).*
+**Câu 1.7:** Trong công thức cập nhật của gradient descent: $w := w - \eta \nabla L(w)$, $\eta$ là:
+* A. Gradient của hàm mất mát.
+* B. Số vòng lặp hiện tại.
+* **C. Tốc độ học (learning rate).**
+* D. Giá trị hàm mất mát hiện tại.
+* **Giải thích:** $\eta$ là tốc độ học (learning rate), kiểm soát độ dài mỗi bước cập nhật trọng số.
 
-### 2. Giải phẫu chi tiết các phương án SAI
-* **A. Nó giả định các đặc trưng phụ thuộc lẫn nhau (Sai):** Ngược hoàn toàn với giả định cốt lõi của Naive Bayes (giả định **độc lập có điều kiện** khi biết lớp $c$).
-* **B. Nó không thể dùng cho dữ liệu văn bản (Sai):** Trái lại, phân loại văn bản (lọc email Spam, phân loại tin tức, phân tích cảm xúc) là **ứng dụng kinh điển và thành công nhất** của Multinomial Naive Bayes!
-* **D. Nó là thuật toán học không giám sát (Sai):** Naive Bayes là thuật toán **Học có giám sát**, vì lúc huấn luyện nó cần nhãn lớp $y_i$ để đếm tỷ lệ tiên nghiệm $P(c)$ và xác suất đặc trưng theo từng lớp $P(x_j \mid c)$.
+**Câu 1.8:** Hàm mất mát nào thường được dùng cho bài toán hồi quy?
+* A. Cross-entropy. *(Dùng cho phân loại)*
+* B. Hinge loss. *(Dùng cho phân loại SVM)*
+* **C. Mean Squared Error (MSE).**
+* D. Accuracy. *(Là độ đo đánh giá phân loại, không phải hàm mất mát)*
+* **Giải thích:** MSE đo trung bình bình phương sai số giữa giá trị thực và giá trị dự đoán, là hàm mất mát chuẩn của bài toán Hồi quy.
 
-### 3. Câu hỏi xoáy khi thi vấn đáp
-* *Hỏi:* Ngoài đời thực, các từ trong câu (ví dụ "trúng" và "thưởng") rõ ràng có phụ thuộc nhau, vậy tại sao giả định "độc lập có điều kiện" của Naive Bayes sai mà thuật toán vẫn lọc thư rác rất tốt?
-* *Trả lời chốt:* Vì mục tiêu phân loại chỉ cần **thứ tự xếp hạng lớp nào có điểm cao nhất** ($\arg\max_c$) chứ không cần con số xác suất hậu nghiệm phải chính xác tuyệt đối. Dù giả định bị vi phạm làm xác suất hơi lệch, lớp đúng thường vẫn giữ nguyên vị trí dẫn đầu, trong khi mô hình lại cực nhanh, ít tham số và ít bị quá khớp.
+**Câu 1.9:** Làm mượt Laplace (Laplace smoothing) trong Naive Bayes nhằm mục đích:
+* A. Tăng tốc độ huấn luyện.
+* **B. Tránh xác suất bằng 0 cho các từ chưa từng xuất hiện trong một lớp.**
+* C. Giảm số chiều của vector đặc trưng.
+* D. Chuẩn hóa dữ liệu về dạng phân phối chuẩn.
+* **Giải thích:** Vì Naive Bayes nhân các xác suất thành phần lại với nhau, chỉ cần 1 từ chưa từng xuất hiện sẽ cho xác suất bằng $0$ và làm hỏng toàn bộ tích. Cộng thêm $1$ vào tử số (Laplace smoothing) giúp tránh triệt tiêu này.
+
+**Câu 1.10:** Ma trận $\mathbf{X} \in \mathbb{R}^{m \times n}$ có nghĩa là:
+* **A. $m$ mẫu, mỗi mẫu có $n$ đặc trưng.**
+* B. $n$ mẫu, mỗi mẫu có $m$ đặc trưng.
+* C. $m$ đặc trưng và $n$ nhãn.
+* D. $m$ lớp và $n$ mẫu.
+* **Giải thích:** Theo quy ước chuẩn, số hàng ($m$) là số lượng mẫu (samples), số cột ($n$) là số lượng đặc trưng (features).
+
+**Câu 1.11:** Overfitting xảy ra khi:
+* A. Mô hình quá đơn giản, không nắm được quy luật dữ liệu. *(Đây là Underfitting)*
+* **B. Mô hình học cả nhiễu trong tập huấn luyện, dự đoán kém trên dữ liệu mới.**
+* C. Tập huấn luyện quá nhỏ nên không thể học.
+* D. Tốc độ học quá cao khiến mô hình phân kỳ.
+* **Giải thích:** Overfitting là tình trạng mô hình "học vẹt" cả nhiễu trên tập train nên Train Error rất thấp nhưng Test Error rất cao.
+
+**Câu 1.12:** Thuật toán nào dưới đây là **học có giám sát**?
+* A. K-means. *(Không giám sát - phân cụm)*
+* B. PCA. *(Không giám sát - giảm chiều)*
+* **C. Cây quyết định (Decision Tree).**
+* D. DBSCAN. *(Không giám sát - phân cụm)*
+* **Giải thích:** Cây quyết định cần dữ liệu có nhãn để xây dựng các nút phân chia (dùng được cho cả phân lớp và hồi quy).
+
+**Câu 1.13:** Học bán giám sát phù hợp nhất khi:
+* A. Tất cả dữ liệu đã có nhãn đầy đủ.
+* **B. Chỉ một phần nhỏ dữ liệu có nhãn, phần lớn không nhãn.**
+* C. Hoàn toàn không có dữ liệu có nhãn.
+* D. Máy học bằng cách thử và sai với môi trường.
+* **Giải thích:** Đây chính là bản chất và lợi ích kinh tế của Semi-supervised Learning khi chi phí gán nhãn quá cao.
+
+**Câu 1.14:** Tích vô hướng của hai vector càng lớn khi chúng:
+* A. Càng khác hướng.
+* B. Vuông góc.
+* **C. Càng cùng hướng và có độ lớn lớn.**
+* D. Một trong hai là vector không.
+* **Giải thích:** Vì $\mathbf{u}^T \mathbf{v} = \|\mathbf{u}\|_2 \|\mathbf{v}\|_2 \cos\theta$, giá trị này cực đại khi $\cos\theta \to 1$ (cùng hướng) và độ dài 2 vector lớn.
+
+**Câu 1.15:** Chuẩn $L_2$ của một vector dùng để đo:
+* A. Tổng các phần tử của vector.
+* **B. Độ dài Euclid của vector.**
+* C. Phần tử lớn nhất.
+* D. Số phần tử khác 0.
+* **Giải thích:** $\|\mathbf{x}\|_2 = \sqrt{\sum x_i^2}$ chính là công thức tính độ dài Euclid trong không gian $n$ chiều.
+
+**Câu 1.16:** Trong bài toán lọc spam, ký hiệu $P(\text{“mua”} \mid \text{Spam})$ biểu thị:
+* A. Xác suất một email là spam.
+* B. Xác suất từ “mua” xuất hiện trong bất kỳ email nào.
+* **C. Xác suất từ “mua” xuất hiện với điều kiện email đó là spam.**
+* D. Xác suất email là spam khi thấy từ “mua”.
+* **Giải thích:** Trong $P(A \mid B)$, $B$ (`Spam`) là điều kiện đã biết, $A$ (`"mua"`) là sự kiện cần tính xác suất.
+
+**Câu 1.17:** Ứng dụng nào sau đây **không** điển hình cho học máy?
+* A. Nhận dạng khuôn mặt trong ảnh.
+* B. Dịch tự động văn bản.
+* **C. Biên dịch tài liệu bằng cách tra từ điển thủ công.**
+* D. Phát hiện giao dịch gian lận.
+* **Giải thích:** Tra từ điển thủ công là công việc do con người làm bằng tay, không có sự học từ dữ liệu của máy tính.
+
+**Câu 1.18:** Nếu tốc độ học $\eta$ quá lớn, điều gì thường xảy ra với hạ gradient?
+* A. Hàm mất mát giảm đều và ổn định.
+* **B. Hàm mất mát dao động mạnh hoặc phân kỳ.**
+* C. Mô hình tự điều chỉnh $\eta$.
+* D. Mô hình chuyển sang trạng thái underfitting.
+* **Giải thích:** Bước nhảy quá dài sẽ làm điểm cập nhật nhảy vượt qua điểm cực tiểu sang sườn dốc cao hơn, gây dao động mạnh hoặc tăng vọt ra vô cùng (phân kỳ).
+
+**Câu 1.19:** Mục tiêu chính của giảm chiều dữ liệu là:
+* A. Tăng số lượng đặc trưng.
+* **B. Giảm số chiều nhưng vẫn giữ được thông tin quan trọng, giảm nhiễu.**
+* C. Gom dữ liệu thành các cụm.
+* D. Chuyển bài toán hồi quy thành phân loại.
+* **Giải thích:** Giảm chiều (như PCA) nén dữ liệu xuống ít chiều hơn để tăng tốc tính toán và lọc nhiễu, đồng thời bảo toàn lượng thông tin cốt lõi lớn nhất có thể.
+
+**Câu 1.20:** Phát biểu nào đúng về Naive Bayes?
+* A. Nó giả định các đặc trưng phụ thuộc lẫn nhau.
+* B. Nó không thể dùng cho dữ liệu văn bản.
+* **C. Nó dựa trên Định lý Bayes và giả định các đặc trưng độc lập có điều kiện với lớp.**
+* D. Nó là thuật toán học không giám sát.
+* **Giải thích:** Đây là hai đặc điểm cốt lõi định nghĩa thuật toán Naive Bayes (thuộc nhóm học có giám sát và cực kỳ mạnh cho phân loại văn bản).
