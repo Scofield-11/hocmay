@@ -1,0 +1,124 @@
+/* Chapter 5.1 uses the course palette, including the dark theme. */
+.reader-layout.lr-layout {
+  display:grid;
+  grid-template-columns:minmax(0, 1fr) 240px;
+  align-items:start;
+  gap:22px;
+  max-width:1110px;
+  margin-inline:auto;
+}
+.lr-layout .lr-book {padding:clamp(18px,3.1vw,46px);overflow-wrap:anywhere}
+.lr-layout .lr-tools {display:inline-flex;vertical-align:middle;margin:0 0 8px}
+.lr-layout .lr-book .reading,.lr-book .lr-end {
+  background:none;
+  border:0;
+  border-top:1px solid var(--edge);
+  margin:32px 0 0;
+  padding:30px 0 0;
+  border-radius:0;
+  line-height:1.7;
+  scroll-margin-top:calc(var(--head) + 28px);
+}
+.lr-layout .lr-book .start {margin-top:14px;padding-top:20px}
+.lr-layout .lr-book h3 {
+  display:flex;align-items:baseline;gap:14px;
+  font-size:clamp(1.28rem,1.8vw,1.65rem);color:var(--ink);
+  line-height:1.33;letter-spacing:-.025em;margin:0 0 18px
+}
+.lr-book h3 span,.lr-links span {font:600 .88rem/1.5 Consolas,monospace;color:var(--link);letter-spacing:.03em}
+.lr-book .reading h4,.lr-book .lr-end h4,.lr-practice h2 {margin:28px 0 8px;font-size:1.18rem;line-height:1.42}
+.lr-book.lesson p,.lr-practice p {margin:12px 0;line-height:1.77}
+.lr-layout .lr-book .start>p:first-of-type {font-size:1.12rem}
+.lr-book .reading p .term,.lr-book .lr-end p .term,.lr-practice p .term,.lr-feedback p .term {
+  min-height:0;min-width:0;padding:0;font-weight:inherit;line-height:inherit
+}
+.lr-book .lr-note,.lr-practice .lr-note,.lr-talk {border-left:3px solid var(--link);padding:10px 16px;background:var(--bluewash)}
+.lr-talk {margin:18px 0;background:var(--soft)}
+.lr-talk p:last-child {margin:6px 0 0}
+.lr-equation {padding:12px 0;text-align:center;background:var(--soft);margin:15px 0}
+.lr-equation .katex-display {margin:.15rem 0}
+.lr-equation .katex-display>.katex {width:max-content;margin:auto;padding-inline:8px}
+.lr-book details.lr-ask,.lr-practice details.lr-ask {border-bottom:1px solid var(--edge);padding:3px 0;margin:0}
+.lr-ask summary {padding:10px 0;min-height:44px;font-weight:600;color:var(--link);cursor:pointer}
+.lr-ask summary:hover {text-decoration:underline}
+.lr-table {overflow:auto;max-width:100%;margin:20px 0}
+.lr-table table {width:100%;min-width:0;border-collapse:collapse;line-height:1.55;font-size:.97rem}
+.lr-table table caption {font-weight:700;text-align:left;padding:10px 0}
+.lr-table :is(th,td) {border:0;border-bottom:1px solid var(--edge);padding:9px;text-align:left;vertical-align:top;overflow-wrap:normal}
+.lr-table th {background:var(--soft);font-weight:600}
+.lr-traps.warn {padding:0 12px 6px}
+.lr-traps th {background:transparent}
+.lr-toc {position:sticky;top:calc(var(--head) + 18px);z-index:3;padding:12px;max-height:calc(100dvh - var(--head) - 38px);overflow:auto}
+.lr-top {display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.lr-top strong {font-size:.92rem;padding:4px}
+.lr-top select {display:none}
+.lr-top details {flex:auto;font-size:.92rem}
+.lr-top summary,.lr-top a,.lr-other {color:var(--link);cursor:pointer;display:block;padding:10px 5px;min-height:44px}
+.lr-top summary {display:list-item}
+.lr-links button {width:100%;display:flex;gap:10px;font-size:.96rem;align-items:baseline;min-height:44px;background:transparent;border:none;border-radius:6px;color:var(--muted);text-align:left;padding:10px 6px;cursor:pointer}
+.lr-links button[aria-current],.lr-links button:hover,.lr-top a:hover {background:var(--bluewash);color:var(--link)}
+.lr-links button[aria-current] {font-weight:650}
+.lr-other {font-size:.9rem}
+.lr-track {height:3px;margin:12px 0 2px;background:var(--edge)}
+.lr-track div {height:100%;background:var(--link)}
+.lr-demo {background:var(--soft);padding:14px;border-radius:10px;margin:20px 0}
+.lr-lab {margin:10px 0}
+.lr-pair {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+.lr-chart {width:100%;max-width:560px;height:auto;display:block;margin:auto;font-size:14px;fill:var(--ink)}
+.lr-lab output {display:block;padding:10px 0;line-height:1.65;font-variant-numeric:tabular-nums}
+.lr-lab output strong {display:block;color:var(--link)}
+.lr-lab input {accent-color:var(--link)}
+.lr-practice {min-width:0;overflow-wrap:anywhere}
+.lr-practice .drawing img {display:block;width:100%;height:auto;border-radius:4px}
+.lr-practice pre {max-width:100%;line-height:1.65;tab-size:4}
+.lr-feedback .answer-part[open] {border:0;background:none;padding:10px 0;margin:0}
+.lr-feedback .answer-part[open]>summary {border-bottom:1px solid var(--edge);margin-bottom:12px}
+.question .lr-feedback .reasons li {padding:12px 10px;border:none;border-bottom:1px solid var(--edge);border-radius:0}
+.question .lr-feedback .reasons li.take {background:var(--okbg);border-left:3px solid var(--ok)}
+@container course (max-width:1180px) {
+  .reader-layout.lr-layout {grid-template-columns:minmax(0,1fr);max-width:820px;gap:10px}
+  .lr-layout .lr-toc {grid-row:1;top:var(--head);padding:4px 8px 0;border-radius:6px;box-shadow:0 4px 12px #0f172a0b}
+  .return-quiz ~ .lr-layout .lr-toc {top:calc(var(--head) + 52px)}
+  .lr-links,.lr-top strong,.lr-toc .lr-other {display:none}
+  .lr-top select {display:block;width:0;flex:1;min-width:0;background:var(--surface);color:var(--ink);min-height:44px;border:0;font:inherit;font-weight:600}
+  .lr-top details {flex:0 0 auto}
+  .lr-top details[open] {width:100%}
+  .lr-top details[open] summary {text-align:right}
+  .lr-top details[open] div {max-height:35dvh;overflow:auto}
+  .lr-track {margin:0}
+  .lr-layout .lr-book :is(.reading,.lr-end) {scroll-margin-top:calc(var(--head) + 116px)}
+}
+@media(max-width:620px) {
+  .lr-layout .lr-book {padding:15px}
+  .lr-book .drawing,.lr-demo,.lr-practice .drawing {padding:6px}
+  .lr-book .lr-traps {padding:0 5px}
+  .lr-table :is(th,td) {padding:7px 5px}
+  .lr-book h3 {gap:8px}
+  .lr-practice .code-head {flex-wrap:wrap;gap:6px}
+  .lr-lab .sim-svg-wrap {padding:4px}
+  .lr-lab .sim-controls {gap:6px;grid-template-columns:repeat(2,minmax(0,1fr))}
+  .lr-lab .sim-ctrl {padding:5px}
+  .lr-lab .sim-ctrl:only-child {grid-column:1/-1}
+  .lr-lab .sim-ctrl label {flex-wrap:wrap;gap:2px}
+  .lr-lab .sim-ctrl input {margin-top:auto}
+  .lr-equation .katex {font-size:1em}
+}
+
+.lr-book h3 span {white-space:nowrap}
+.lr-layout .lr-book .slide-reader {margin:0 10px 10px 0;vertical-align:middle}
+.lr-lab .sim-controls:has(.sim-ctrl:nth-child(2)) {grid-template-columns:repeat(2,minmax(0,1fr))}
+.lr-book .lr-chart,.lr-feedback .lr-chart,.lr-lab .lr-chart {font-size:14px}
+.lr-practice :is(pre,.lr-ask) {overflow-wrap:normal}
+.lr-book .lr-end .term {min-height:28px}
+
+.lr-practice .drawing.expanded img {min-width:600px}
+.lr-practice .drawing:has(img) figcaption {position:sticky;left:0}
+.lr-practice .lr-ask pre {max-height:60vh}
+.lr-practice .sim-svg-wrap:has(.lr-chart) {max-width:100%}
+.lr-practice .sim-ctrl {min-width:0}
+.lr-practice :is(pre,summary,button,input) {scroll-margin-top:calc(var(--head) + 12px)}
+.lr-book :is(button,summary,input) {scroll-margin-top:calc(var(--head) + 115px)}
+@media(max-width:360px) {
+  .lr-book .lr-equation,.lr-feedback .lr-equation {margin-inline:-4px}
+  .lr-equation .katex-display>.katex {padding-inline:2px;font-size:.96em}
+}

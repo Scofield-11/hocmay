@@ -1230,76 +1230,11 @@ const SIMULATORS = {
   },
 
   sigmoid(el) {
-    el.innerHTML =
-      '<div class="sim-controls">' +
-      '<div class="sim-ctrl"><label for="sSigZ">Điểm tuyến tính z = wᵀx + b <b id="vSigZ">1.1</b></label><input id="sSigZ" type="range" min="-5" max="5" step="0.1" value="1.1"></div>' +
-      '<div class="sim-ctrl"><label for="sSigT">Ngưỡng phán quyết lớp 1 <b id="vSigT">0.50</b></label><input id="sSigT" type="range" min="0.2" max="0.85" step="0.05" value="0.5"></div>' +
-      '</div><div class="sim-svg-wrap" id="gSig"></div><div class="sim-stats" id="stSig"></div><div class="sim-insight" id="inSig"></div>';
-    const sz = el.querySelector("#sSigZ"), st = el.querySelector("#sSigT");
-    function draw() {
-      const z = Number(sz.value), th = Number(st.value), p = 1 / (1 + Math.exp(-z)), odds = Math.exp(z);
-      el.querySelector("#vSigZ").textContent = z.toFixed(2);
-      el.querySelector("#vSigT").textContent = th.toFixed(2);
-      const px = (v) => 265 + v * 42, py = (v) => 175 - v * 140;
-      let path = "M ";
-      for (let v = -5; v <= 5.05; v += 0.25) path += px(v).toFixed(1) + " " + py(1 / (1 + Math.exp(-v))).toFixed(1) + " ";
-      el.querySelector("#gSig").innerHTML =
-        '<svg viewBox="0 0 520 198" role="img" aria-label="Đường cong chữ S của hàm Sigmoid">' +
-        '<g fill="currentColor" font-size="13"><text x="27" y="39">1</text><text x="14" y="110">0,5</text><text x="12" y="17">p</text><text x="25" y="179">0</text><text x="485" y="177">z</text><text x="46" y="192">−5</text><text x="250" y="191">0</text><text x="469" y="192">5</text></g>'+
-        '<line x1="55" y1="175" x2="475" y2="175" stroke="#94a3b8"/><line x1="265" y1="20" x2="265" y2="185" stroke="#94a3b8"/>' +
-        '<line x1="55" y1="' + py(th) + '" x2="475" y2="' + py(th) + '" stroke="#dc2626" stroke-dasharray="5 4" stroke-width="2"/>' +
-        '<path d="' + path + '" fill="none" stroke="#2563eb" stroke-width="3.5"/>' +
-        '<circle cx="' + px(z) + '" cy="' + py(p) + '" r="7" fill="' + (p >= th ? "#16a34a" : "#f59e0b") + '" stroke="#1e293b" stroke-width="2"/>' +
-        '<text x="60" y="' + (py(th) - 6) + '" font-size="12" font-weight="700" fill="var(--bad)">Ngưỡng cắt = ' + th.toFixed(2) + "</text></svg>";
-      el.querySelector("#stSig").innerHTML = statCards([
-        ["Xác suất p = σ(z)", (p * 100).toFixed(1) + "%"],
-        ["Tỷ lệ cược Odds = eᶻ", odds.toFixed(2) + " : 1"],
-        ["Nhãn sau ngưỡng " + th.toFixed(2), p >= th ? "LỚP 1 (Dương)" : "LỚP 0 (Âm)"],
-      ]);
-      el.querySelector("#inSig").textContent =
-        "Dù z âm hay dương lớn cỡ nào, đường chữ S luôn ghìm xác suất p nằm gọn trong khoảng mở (0, 1). Chỉ khi đưa ngưỡng qua mức p thì nhãn mới đổi. Ở đây p bằng ngưỡng vẫn cho lớp 1.";
-    }
-    sz.oninput = st.oninput = draw;
-    draw();
+    Logistic.sigmoid(el);
   },
 
   bce(el) {
-    let y = 1;
-    el.innerHTML =
-      '<div class="sim-btns"><button type="button" class="primary" id="bBce1">Nhãn thật y = 1 (Trời mưa)</button><button type="button" class="soft" id="bBce0">Nhãn thật y = 0 (Không mưa)</button></div>' +
-      '<div class="sim-controls"><div class="sim-ctrl"><label for="sBceP">Xác suất máy dự đoán p <b id="vBceP">0.90</b></label><input id="sBceP" type="range" min="0.02" max="0.98" step="0.02" value="0.90"></div></div>' +
-      '<div class="sim-svg-wrap" id="gBce"></div><div class="sim-stats" id="stBce"></div><div class="sim-insight" id="inBce"></div>';
-    const sp = el.querySelector("#sBceP"), b1 = el.querySelector("#bBce1"), b0 = el.querySelector("#bBce0");
-    b1.onclick = () => { y = 1; b1.className = "primary"; b0.className = "soft"; draw(); };
-    b0.onclick = () => { y = 0; b0.className = "primary"; b1.className = "soft"; draw(); };
-    function draw() {
-      const p = Number(sp.value);
-      el.querySelector("#vBceP").textContent = p.toFixed(2);
-      const loss = y === 1 ? -Math.log(p) : -Math.log(1 - p);
-      const px = (u) => 65 + u * 400, py = (l) => 178 - Math.min(155, l * 36);
-      let path = "M ";
-      for (let u = 0.02; u <= 0.985; u += 0.03) path += px(u).toFixed(1) + " " + py(y === 1 ? -Math.log(u) : -Math.log(1 - u)).toFixed(1) + " ";
-      el.querySelector("#gBce").innerHTML =
-        '<svg viewBox="0 0 520 198" role="img" aria-label="Đường cong hàm phạt Binary Cross-Entropy">' +
-        '<g fill="currentColor" font-size="13"><text x="15" y="18">BCE</text><text x="41" y="38">4</text><text x="41" y="110">2</text><text x="41" y="179">0</text></g>'+
-        '<line x1="65" y1="178" x2="470" y2="178" stroke="#94a3b8"/><line x1="65" y1="20" x2="65" y2="178" stroke="#94a3b8"/>' +
-        '<path d="' + path + '" fill="none" stroke="#dc2626" stroke-width="3.5"/>' +
-        '<circle cx="' + px(p) + '" cy="' + py(loss) + '" r="7.5" fill="#2563eb" stroke="#fff" stroke-width="2"/>' +
-        '<text x="265" y="195" text-anchor="middle" font-size="12" fill="currentColor">Xác suất dự đoán p (từ 0,02 đến 0,98)</text></svg>';
-      el.querySelector("#stBce").innerHTML = statCards([
-        ["Nhãn thật y", String(y)],
-        ["Mức phạt BCE", loss.toFixed(3)],
-        ["Đạo hàm theo z (p − y)", (p - y).toFixed(2)],
-      ]);
-      el.querySelector("#inBce").textContent =
-        loss > 2.2
-          ? "PHẠT CỰC NẶNG (" + loss.toFixed(2) + ")! Máy đang rất TỰ TIN nhưng ĐOÁN SAI — đường logarit dựng đứng trừng phạt thói đoán ẩu tự tin và tạo độ dốc lớn để sửa ngay."
-          : "Xác suất dành cho nhãn thật là " + (y ? p : 1-p).toFixed(2) +
-            ". Lấy âm log tự nhiên của số này được " + loss.toFixed(3) +
-            ". Đạo hàm theo z " + (y ? "âm nên tăng z sẽ giảm lỗi." : "dương nên giảm z sẽ giảm lỗi.");
-    }
-    sp.oninput = draw;
-    draw();
+    Logistic.bce(el);
   },
 
   hard(el) {

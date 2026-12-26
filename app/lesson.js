@@ -119,8 +119,9 @@ function lessonPanel(ch, sections, questions, id) {
       "</tbody></table></div>"
     : "";
   const key = ch + "/" + s.id;
+  const book = s.book && Logistic.lesson(s);
   const article =
-    '<article class="lesson panel" id="' +
+    '<article class="lesson panel' + (book ? ' lr-book' : '') + '" id="' +
     attr(s.id) +
     '"><div class="kicker">Mục ' +
     ch +
@@ -131,7 +132,7 @@ function lessonPanel(ch, sections, questions, id) {
     "</h2>" +
     (s.ext ? '<span class="source-tag">[Mở rộng theo Đề bài tập]</span>' : "") +
     lessonSource(ch,s) +
-    intro(ch,s) +
+    (book || (intro(ch,s) +
     s.body.map((v) => "<p>" + rich(v) + "</p>").join("") +
     (s.extension
       ? '<section class="extra"><span class="source-tag">[Mở rộng theo Đề bài tập]</span><h3>' +
@@ -158,7 +159,8 @@ function lessonPanel(ch, sections, questions, id) {
     rich(s.condition) +
     "</dd><dt>Bẫy thường gặp</dt><dd>" +
     rich(s.trap) +
-    '</dd></dl></aside><div class="related"><strong>Luyện ngay mục này</strong><div>' +
+    '</dd></dl></aside>')) +
+    '<div class="related"><strong>Luyện ngay mục này</strong><div>' +
     linked
       .map(
         (q) => '<a href="' + quizUrl(ch, q.id) + '">' + esc(q.label) + "</a>",
@@ -177,8 +179,8 @@ function lessonPanel(ch, sections, questions, id) {
       : "") +
     "</div></article>";
   return (
-    '<div class="reader-layout">' +
-    article +
+    '<div class="reader-layout' + (book ? ' lr-layout' : '') + '">' +
+    article + (book ? Logistic.toc(s, sections) + '</div>' :
     '<details class="toc panel" ' +
     (matchMedia("(min-width:1280px)").matches ? "open" : "") +
     "><summary>Trong chương này</summary>" +
@@ -196,7 +198,7 @@ function lessonPanel(ch, sections, questions, id) {
           "</a>",
       )
       .join("") +
-    "</details></div>"
+    "</details></div>")
   );
 }
 function pcaWidget() {
@@ -266,7 +268,9 @@ function practicePanel(ch, items, id) {
           rich(p.prompt) +
           "</span></span>" +
           svg("chevron-down") +
-          '</summary><div class="practice-body"><details class="hint"><summary>Gợi ý bắt đầu</summary><p>' +
+          '</summary><div class="practice-body">' +
+          (p.tutorial ? Logistic.practice(p) :
+          '<details class="hint"><summary>Gợi ý bắt đầu</summary><p>' +
           rich(p.hint) +
           '</p></details><details class="solution"><summary>Hiện lời giải</summary><ol>' +
           p.steps.map((step) => "<li>" + rich(step) + "</li>").join("") +
@@ -285,7 +289,7 @@ function practicePanel(ch, items, id) {
                   "</pre>"
                 : "")
             : "") +
-          '</details><div class="qfoot">' +
+          '</details>') + '<div class="qfoot">' +
           (p.page
             ? sourceLink(0, p.page, "Đề gốc · tr. " + p.page)
             : p.slide
@@ -303,7 +307,10 @@ function practicePanel(ch, items, id) {
   );
 }
 function wireLessons(ch, section) {
+  const iris=main.querySelector("[data-iris]");
+  if(iris) Logistic.bindIris(iris, COURSE[ch].practice.find(p=>p.fitted).fitted);
   studyBindings(main);
+  if (main.querySelector(".lr-layout")) Logistic.bindToc();
   bindSlides(ch,section);
   bindPCA();
   const mark = document.getElementById("markLesson");
@@ -338,6 +345,8 @@ function wireLessons(ch, section) {
           await navigator.clipboard.writeText(code.textContent);
           toast("Đã sao chép mã Python.");
         } catch {
+          const details = code.closest("details.lr-ask");
+          if (details) details.open=true;
           const r = document.createRange();
           r.selectNodeContents(code);
           getSelection().removeAllRanges();

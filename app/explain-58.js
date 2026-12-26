@@ -3,11 +3,10 @@ window.EXPLAINERS = window.EXPLAINERS || {};
 Object.assign(window.EXPLAINERS, {
   sigmoid: {
     intuition: {
-      headline: "Ống nắn chữ S (Sigmoid): Biến mọi điểm số thành Xác suất từ 0% đến 100%",
+      headline: "Từ số giờ ôn đến xác suất đỗ bằng sigmoid",
       paragraphs: [
-        "Giả sử ngân hàng muốn dự đoán xác suất một hồ sơ vay vốn bị vỡ nợ (Lớp $1$) hay trả đúng hạn (Lớp $0$). Nếu dùng thẳng công thức cộng trừ tuyến tính $z = w^\\top x + b$, khách thu nhập cực cao có thể ra $z = -5,4$ còn khách nợ xấu ra $z = +3,8$ — những con số nằm tít ngoài đoạn $[0, 1]$ nên không thể gọi là xác suất!",
-        "**Hồi quy Logistic (`Logistic Regression`)** giải quyết cực khéo bằng cách đặt thêm một “ống nắn hình chữ S” ở đầu ra gọi là **hàm Sigmoid** $\\sigma(z) = \\frac{1}{1 + e^{-z}}$. Dù điểm tuyến tính $z$ vọt lên $+100$ hay rơi xuống $-100$, đường cong chữ S đều uốn mềm hai đầu để giam kết quả $p$ nằm gọn trong khoảng mở $(0, 1)$!",
-        "Bản chất thống kê phía sau đường chữ S chính là khái niệm **Tỷ lệ cược (`Odds`)** $\\frac{p}{1-p}$ (khả năng xảy ra chia cho khả năng không xảy ra — ví dụ xác suất mưa $p = 0,75$ thì không mưa là $0,25$, tỷ lệ cược là $0,75 / 0,25 = 3$ ăn $1$). Đặt logarit của tỷ lệ cược (`log-odds`) bằng hàm bậc nhất $z = w^\\top x + b$ rồi giải ngược tìm $p$, ta thu được chính xác hàm Sigmoid!",
+        "Hai sinh viên cùng ôn 1,75 giờ trên slide 7 có hai kết quả khác nhau. Nếu chỉ biết số giờ, ta cần diễn tả cả sự bất định.",
+        "Ta chọn logarit của tỷ lệ cược làm điểm tuyến tính. Điểm 0 ứng với hai khả năng ngang nhau. Điểm ln 3 ứng với ba phần đỗ trên một phần trượt.",
       ],
     },
     visuals: [
@@ -16,13 +15,13 @@ Object.assign(window.EXPLAINERS, {
         heading: "Ba chặng biến đổi từ Đặc trưng x tới Nhãn quyết định 0 / 1",
         items: [
           { badge: "1. Điểm tuyến tính", title: "$z = w^\\top x + b$", text: "Thuộc $(-\\infty, +\\infty)$, gọi là `logit` hay `log-odds`.", tone: "blue" },
-          { badge: "2. Qua ống Sigmoid", title: "$p = \\frac{1}{1+e^{-z}}$", text: "Ép mượt về khoảng xác suất mở $(0, 1)$.", tone: "amber" },
+          { badge: "2. Qua sigmoid", title: "$p = \\frac{1}{1+e^{-z}}$", text: "Ép mượt về khoảng xác suất mở $(0, 1)$.", tone: "amber" },
           { badge: "3. So ngưỡng cắt τ", title: "$p \\ge \\tau \\Rightarrow$ Lớp 1", text: "Mặc định $\\tau = 0,5$ (ứng với đúng $z = 0$), có thể dời ngưỡng tùy rủi ro!", tone: "green" },
         ],
       },
       {
         kind: "table",
-        heading: "Ba mốc vàng trên đường cong Sigmoid nên thuộc nằm lòng",
+        heading: "Ba mốc để kiểm tra đường cong sigmoid",
         headers: ["Điểm tuyến tính $z$", "Tỷ lệ cược $\\text{Odds} = e^z$", "Xác suất $p = \\sigma(z)$", "Ý nghĩa trực quan"],
         rows: [
           ["$z < 0$ (ví dụ $-\\ln 3$)", "$e^z < 1$ ($1/3$)", "$p < 0,5$ ($0,25$)", "Nghiêng về Lớp $0$ (Âm)"],
@@ -37,8 +36,8 @@ Object.assign(window.EXPLAINERS, {
       { sym: "\\sigma(z) = \\frac{1}{1+e^{-z}}", role: "Hàm nén chữ S", color: "green", name: "Hàm Sigmoid (Logistic)", desc: "Với mọi $z$ hữu hạn, $e^{-z} > 0$ nên $0 < p < 1$ (khoảng **mở**, không bao giờ chạm đúng $0$ hay đúng $1$!)." },
       { sym: "\\frac{p}{1-p} = e^z", role: "Tỷ lệ cược (Odds)", color: "amber", name: "Cơ hội Dương gấp mấy lần Âm", desc: "Khi đặc trưng $x_j$ tăng thêm $1$ đơn vị (giữ biến khác cố định), $z$ cộng thêm $w_j$ nên **Odds được nhân với $e^{w_j}$**!" },
     ],
-    simTitle: "Trượt điểm z trên đường cong chữ S & Dời ngưỡng cắt quyết định",
-    simPrompt: "Kéo thanh Điểm tuyến tính z qua mốc 0 để xem xác suất p vượt mốc 50%, sau đó kéo thử thanh Ngưỡng phán quyết lên 0.80 để thấy dù p = 75% > 50% vẫn bị xếp vào Lớp 0!",
+    simTitle: "Từ giờ ôn đến ngưỡng quyết định",
+    simPrompt: "Hình đầu dùng điểm z = wx + b. Hình sau thêm một đặc trưng u có trọng số 1. Đặt x bằng 3 rồi tăng ngưỡng để xem nhãn đổi khi p vẫn bằng 0,5.",
     walkthrough: {
       title: "Tính tay Odds, Xác suất Sigmoid và Quyết định theo ngưỡng",
       setup: "Một mẫu khách hàng có điểm tuyến tính $z = \\ln 3 \\approx 1,0986$. Hãy tìm tỷ lệ cược (odds), xác suất $p$ và nhãn dự đoán nếu ngân hàng đặt ngưỡng thận trọng $\\tau = 0,80$.",
@@ -65,11 +64,10 @@ Object.assign(window.EXPLAINERS, {
 
   bce: {
     intuition: {
-      headline: "Hàm phạt BCE: Đoán sai đã bị phạt, nhưng “Đoán sai mà còn Tự tin” bị phạt gấp bội!",
+      headline: "Vì sao BCE phạt nặng khi dự báo sai tự tin?",
       paragraphs: [
-        "Đã có ống Sigmoid nhả ra xác suất $p \\in (0, 1)$, giờ làm sao chấm điểm để dạy bộ trọng số $w$? Người mới thường nghĩ ngay: “Sao không lấy luôn bình phương $(p - y)^2$ (MSE) ở Chương 2 cho tiện?”. Thực tế người ta **không dùng MSE sau Sigmoid**, bởi hai lý do chí mạng: một là hàm MSE ghép sau đường cong chữ S bị uốn lượn **mất tính lồi** (dễ mắc kẹt hố cạn); hai là khi đoán sai nặng ($y=1, p=0,001$), MSE chỉ phạt tối đa cỡ $1^2 = 1$ và đạo hàm chữ S ở hai đầu bẹt dí sát $0$ khiến máy học chậm như rùa!",
-        "Thay vào đó, từ nguyên lý **Hợp lý cực đại Bernoulli (`Maximum Likelihood`)**, ta muốn xác suất máy gán cho đúng sự thật đã xảy ra đạt cao nhất: nếu sự thật $y=1$ thì muốn $p$ lớn; nếu sự thật $y=0$ thì muốn $1-p$ lớn. Đem nhân xác suất của cả $N$ mẫu độc lập lại rồi **lấy âm logarit** ($-\\ln$) để chuyển bài toán cực đại tích thành **cực tiểu tổng**, ta thu được hàm mất mát **Binary Cross-Entropy (BCE)**!",
-        "Hàm $-\\ln(p)$ có một tính cách tuyệt vời: nếu $y=1$ mà máy đoán $p = 0,90$, phạt nhẹ $-\\ln(0,9) \\approx 0,105$; nhưng nếu máy vỗ ngực khẳng định chắc nịch sẽ không xảy ra ($p = 0,01$) trong khi sự thật vẫn xảy ra ($y=1$), mức phạt vọt thẳng đứng lên $-\\ln(0,01) \\approx 4,605$ (tiến ra $+\\infty$ khi $p \\to 0$)! Đặc biệt hơn, khi lấy đạo hàm BCE xuyên qua Sigmoid, hai biểu thức phức tạp triệt tiêu nhau đẹp như mơ, để lại gradient chỉ còn đúng $(p - y)x$!",
+        "Với nhãn 1, dự báo 0,9 chịu phạt 0,105. Dự báo 0,01 chịu phạt 4,605. Độ dốc theo điểm z là p trừ y. Theo w còn phải nhân với đặc trưng x.",
+        "Sai số bình phương cũng chấm được xác suất. Khi học qua sigmoid, đạo hàm của nó có thêm hệ số 2p(1−p), rất nhỏ ở hai đầu.",
       ],
     },
     visuals: [
@@ -83,11 +81,11 @@ Object.assign(window.EXPLAINERS, {
       },
       {
         kind: "flow",
-        heading: "Sự rút gọn kỳ diệu khi đạo hàm BCE đi qua Sigmoid",
+        heading: "Đạo hàm BCE qua sigmoid",
         items: [
           { badge: "Đạo hàm Sigmoid", title: "$\\sigma'(z) = p(1 - p)$", text: "Có tích $p(1-p)$ trên tử số.", tone: "blue" },
           { badge: "Đạo hàm BCE theo p", title: "$-\\frac{y}{p} + \\frac{1-y}{1-p} = \\frac{p - y}{p(1-p)}$", text: "Có đúng tích $p(1-p)$ dưới mẫu số!", tone: "amber" },
-          { badge: "Nhân dây chuyền lại", title: "$\\nabla_w J = \\frac{1}{N}\\sum (p_i - y_i)x_i$", text: "Triệt tiêu sạch $p(1-p)$, hàm lồi toàn cục và không bị nghẽn đạo hàm!", tone: "green" },
+          { badge: "Nhân dây chuyền lại", title: "$\\nabla_w J = \\frac{1}{N}\\sum (p_i - y_i)x_i$", text: "Hai thừa số $p(1-p)$ triệt tiêu. Còn lại sai lệch nhân với đặc trưng.", tone: "green" },
         ],
       },
     ],
@@ -98,8 +96,8 @@ Object.assign(window.EXPLAINERS, {
       { sym: "(p_i - y_i)x_i", role: "Gradient 1 mẫu", color: "green", name: "Sai số xác suất nhân đặc trưng", desc: "Trông hình thức giống hệt gradient của hồi quy tuyến tính $(\\hat y_i - y_i)x_i$, chỉ khác đây $p_i = \\sigma(w^\\top x_i + b)$!" },
       { sym: "H = \\frac{1}{N}X^\\top D X", role: "Ma trận đạo hàm bậc 2", color: "amber", name: "Hessian nửa xác định dương (Hàm lồi!)", desc: "Với đường chéo $D_{ii} = p_i(1-p_i) > 0$, dạng toàn phương luôn $\\ge 0$ nên BCE theo $(w,b)$ là **hàm lồi**." },
     ],
-    simTitle: "Kiểm chứng bức tường phạt thẳng đứng của BCE trước sự “Tự tin đoán sai”",
-    simPrompt: "Giữ Nhãn thật y = 1 rồi kéo thanh Xác suất dự đoán p lùi dần từ 0.90 về 0.02: nhìn chấm tròn leo vọt lên bức tường đỏ dựng đứng (Loss > 3.9) để hiểu vì sao BCE không tha thứ cho dự đoán sai mà quá tự tin!",
+    simTitle: "Hai nhánh phạt của BCE",
+    simPrompt: "Giữ nhãn 1 rồi hạ p từ 0,9 xuống 0,01. Đổi nhãn và theo dõi phía dựng đứng của đường cong.",
     walkthrough: {
       title: "Tính tay BCE và Gradient cho 1 mẫu dữ liệu",
       setup: "Cho mẫu $x = (2, 0)^\\top$ có nhãn thật $y = 1$. So sánh mức phạt BCE ở hai trường hợp: Mô hình A đoán $p = 0,90$ và Mô hình B đoán sai tự tin $p = 0,01$; tính gradient theo $w$ và $b$ cho Mô hình A.",

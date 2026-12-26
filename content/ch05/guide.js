@@ -289,7 +289,7 @@ COURSE[5].guide = {
     ]
   },
   "python": {
-    "s6-b2": "`X[y < 2, :2]` giữ hai lớp đầu và hai cột đầu. Phép trừ trung bình rồi chia độ lệch chuẩn đưa hai cột về thang so sánh được. Hai bước học có thể cùng đúng 99% nhưng cho BCE khác nhau. Đọc đường mất mát cùng vạch phân lớp. Đây là minh họa huấn luyện.",
+    "s6-b2": "Tự cài Logistic trên Iris bằng NumPy và Matplotlib, không dùng scikit-learn. Chuẩn hóa X, tính sigmoid và BCE ổn định bằng logaddexp, dùng X.T để gom gradient, rồi so ba tốc độ học trong 200 epoch.",
     "s6-b4": "`StandardScaler` học mốc từ phần học. So hai dòng Linear với C bằng 0,1 và 1. Số điểm đỡ đổi từ 54 thành 34 trong kết quả mẫu dù điểm kiểm tra bằng nhau. Khi đọc các dòng RBF, giữ C cố định trước khi so γ."
   },
   "checks": {
@@ -487,75 +487,125 @@ COURSE[5].guide = {
       "reason": "Sigmoid lấy 1 chia cho 1 + e⁻ᶻ. Với mọi z hữu hạn, phần mũ là số dương hữu hạn. Mẫu số luôn lớn hơn 1 nên thương nhỏ hơn 1. Tử số dương và mẫu hữu hạn nên thương cũng lớn hơn 0.",
       "work": "Thử z = −ln 3, 0 và ln 3. Phần mũ tương ứng là 3, 1 và 1/3. Kết quả là 1/4, 1/2 và 3/4. Muốn nhận bất kỳ p nằm giữa 0 và 1, chọn z = ln(p/(1 − p)). Cả tử và mẫu trong log đều dương nên z hữu hạn.",
       "cases": {
-        "A": "ReLU có thể cho 0 khi đầu vào âm và cho 3 khi đầu vào là 3. Sigmoid không thể cho cả hai giá trị ấy.",
-        "B": "Hàm tanh có thể nhận số âm. Với sigmoid, kể cả z = −100 thì mẫu số chỉ rất lớn, thương vẫn dương về mặt toán học.",
-        "C": "Ngoặc tròn ở hai đầu có ý nghĩa. Cho z giảm mãi, kết quả tiến sát 0. Cho z tăng mãi, nó tiến sát 1. Cả hai chỉ là giới hạn.",
-        "D": "Đây là khoảng cho xác suất nói chung. Để sigmoid đúng bằng 1 thì e⁻ᶻ phải bằng 0. Số hiển thị 1 do làm tròn không thỏa điều kiện toán học này."
+        "A": "ReLU có thể cho 0 khi đầu vào âm và cho 3 khi đầu vào là 3. Sigmoid không thể cho cả hai giá trị ấy. Hàm chỉnh lưu ReLU lấy giá trị lớn hơn giữa 0 và z. Đó mới là phép biến đổi có miền A.",
+        "B": "Hàm tanh có thể nhận số âm. Với sigmoid, kể cả z = −100 thì mẫu số chỉ rất lớn, thương vẫn dương về mặt toán học. Muốn có khoảng B, dùng $2\\sigma(2z)-1$, tức tanh. Tại z = 0 nó trả 0, trong khi sigmoid trả 1/2.",
+        "C": "Ngoặc tròn ở hai đầu có ý nghĩa. Cho z giảm mãi, kết quả tiến sát 0. Cho z tăng mãi, nó tiến sát 1. Cả hai chỉ là giới hạn. Chọn thử số khó hơn là 0,02. Lấy z bằng ln(1/49), ta được 1/(1+49). Không có chỗ trống nào bên trong khoảng.",
+        "D": "Đây là khoảng cho xác suất nói chung. Để sigmoid đúng bằng 1 thì e⁻ᶻ phải bằng 0. Số hiển thị 1 do làm tròn không thỏa điều kiện toán học này. Nếu cần xuất đúng 0 và 1, một bước so ngưỡng sau sigmoid có thể trả hai nhãn đó. Đề chỉ hỏi hàm trước bước so."
       },
       "cues": {
         "A": "Sigmoid bị chặn phía trên. Mẫu số 1 + e⁻ᶻ lớn hơn 1 nên kết quả không thể tăng tùy ý khi z tăng.",
         "B": "Kể cả khi z âm, tử và mẫu của sigmoid đều dương. Đầu ra có thể rất nhỏ nhưng không thể âm.",
         "D": "Ngoặc vuông cho phép lấy đúng 0 và 1. Với z hữu hạn, e⁻ᶻ vẫn dương và hữu hạn, nên cả hai đầu mút đều chỉ là giới hạn."
+      },
+      "tutorial": {
+        "lead": "Từ khóa là **miền giá trị chính xác**. Tìm tất cả đầu ra có thể đạt, kể cả việc có lấy được hai mốc 0 và 1 hay không. Ký hiệu $\\sigma$ đọc là sigma, còn z là điểm đưa vào.",
+        "eq": "$$\\sigma(z)=1/(1+e^{-z})$$",
+        "why": "Muốn bằng 0 thì một phân số có mẫu hữu hạn phải có tử bằng 0. Ở đây tử luôn là 1. Muốn bằng 1 thì mẫu phải là 1, tức hàm mũ phải nhận giá trị 0.",
+        "question": "Có khoảng nào khác cũng chứa mọi kết quả không?",
+        "reply": "Có. Chẳng hạn [0,1] chứa mọi kết quả, nhưng chứa thừa hai đầu mút. Em chọn C vì đề hỏi tập chính xác. Nếu chỉ hỏi một chặn trên và dưới, bất đẳng thức không nghiêm vẫn đúng.",
+        "more": "Máy in 1 ở z = 1000 thì có mâu thuẫn không?",
+        "answer": "Không. Máy có thể làm tròn số mũ rất nhỏ về 0 hoặc làm tròn tổng 1 cộng số rất nhỏ về 1. Trong số thực, số mũ vẫn dương.",
+        "pic": "scores"
       }
     },
     "6.2": {
       "reason": "Hồi quy logistic nhị phân cho p là xác suất của nhãn 1. Cách chấm thông dụng lấy âm logarit của **xác suất dành cho nhãn thật**. Trung bình khoản phạt này trên các mẫu chính là binary cross-entropy (BCE).",
       "work": "Giữ p = 0,8. Nếu thực tế là 1, mô hình dành 80% cho kết quả đúng, phạt −ln(0,8) ≈ 0,223. Nếu thực tế là 0, mô hình chỉ dành 20% cho kết quả đúng, phạt −ln(0,2) ≈ 1,609. Tự tin nhầm bị phạt nhiều hơn.",
       "cases": {
-        "A": "Thử y = 1 và p = 0,01. Bình phương sai số là 0,99² = 0,9801 còn −ln(0,01) ≈ 4,605. Khi p giảm tiếp về 0, chỉ khoản phạt log tăng không giới hạn.",
-        "B": "Nhân các xác suất của nhãn thật để đo mức phù hợp chung. Log biến tích thành tổng, dấu âm biến mục tiêu cực đại thành cực tiểu. Đó là lý do dùng BCE khi học theo hợp lý cực đại.",
-        "C": "Với nhãn +1, cả hai điểm số 1 và 2 đều đã đạt lề 1 nên hinge loss bằng 0. Qua sigmoid, chúng cho xác suất lần lượt khoảng 0,73 và 0,88, nên BCE vẫn phân biệt được hai dự báo.",
-        "D": "Tính cụ thể, lần đầu làm BCE tăng ln(0,2/0,1) = ln 2 ≈ 0,693. Lần sau chỉ tăng ln(0,9/0,8) ≈ 0,118. Nếu muốn cả hai mức phạt tăng như nhau theo độ lệch tuyệt đối thì mới chọn MAE."
+        "A": "Thử y = 1 và p = 0,01. Bình phương sai số là 0,99² = 0,9801 còn −ln(0,01) ≈ 4,605. Khi p giảm tiếp về 0, chỉ khoản phạt log tăng không giới hạn. MSE là trung bình bình phương sai số. Nó cũng dùng được để đánh giá dự báo xác suất, nhưng ghép vào sigmoid còn nhân đạo hàm với $2p(1-p)$.",
+        "B": "Nhân các xác suất của nhãn thật để đo mức phù hợp chung. Log biến tích thành tổng, dấu âm biến mục tiêu cực đại thành cực tiểu. Đó là lý do dùng BCE khi học theo hợp lý cực đại. Với p bằng 0,8 và y bằng 1, đạo hàm theo điểm là −0,2. Dù nhãn đã đúng, mô hình vẫn có tín hiệu để điều chỉnh.",
+        "C": "Với nhãn +1, cả hai điểm số 1 và 2 đều đã đạt lề 1 nên hinge loss bằng 0. Qua sigmoid, chúng cho xác suất lần lượt khoảng 0,73 và 0,88, nên BCE vẫn phân biệt được hai dự báo. Hinge chấm mức thiếu so với lề bằng $\\max(0,1-tz)$ cho nhãn t bằng ±1. Đầu vào z là điểm có dấu.",
+        "D": "MAE lấy trung bình trị tuyệt đối. Với nhãn 1, hạ p từ 0,9 xuống 0,8 làm MAE tăng 0,1 và BCE tăng ln(0,9/0,8) ≈ 0,118. Nếu hạ từ 0,2 xuống 0,1, MAE vẫn tăng 0,1 còn BCE tăng ln 2 ≈ 0,693. Chọn MAE khi muốn đo độ lệch tuyệt đối."
       },
       "cues": {
         "A": "Bình phương sai số vẫn đo được chênh lệch giữa xác suất và nhãn. Đề hỏi hàm thường dùng khi học xác suất từ nhãn nhị phân theo hợp lý cực đại.",
         "C": "Hinge loss dùng điểm có dấu và yêu cầu về lề. Logistic regression cần chấm xác suất mà mô hình dành cho nhãn thật.",
-        "D": "Với y = 1, giảm p từ 0,2 xuống 0,1 hay từ 0,9 xuống 0,8 đều làm MAE tăng 0,1. Âm log lại phạt nặng hơn ở lần giảm đầu, khi nhãn đúng vốn đã có xác suất thấp."
+        "D": "Một dự báo xác suất sát 0 có thể chỉ lệch thêm 0,1 nhưng làm xác suất của nhãn thật giảm một nửa. Hãy xem cách chấm nào phân biệt được hai tình huống."
+      },
+      "tutorial": {
+        "lead": "Đề hỏi cách chấm **thường dùng** trong Logistic nhị phân. Một cách chấm tính được bằng số chưa chắc là cách học theo xác suất. Gọi p là xác suất lớp 1 và y là nhãn đã quan sát.",
+        "eq": "$$q=p^y(1-p)^{1-y},\\quad\\ell=-\\ln q$$",
+        "why": "Thay y bằng 1, thừa số sau có mũ 0 nên bằng 1. Thay y bằng 0 thì chỉ còn 1 − p. Trên các mẫu độc lập có điều kiện, nhân các q là tính xác suất của cả dãy kết quả.",
+        "question": "Dùng MSE vẫn tính được số, tại sao chọn B?",
+        "reply": "Em muốn tìm tham số khiến dãy nhãn quan sát có xác suất lớn. Log biến tích xác suất thành tổng. Đổi dấu để cần giảm tổng rồi lấy trung bình, em thu đúng BCE.",
+        "more": "Nếu chỉ được biết nhãn dự báo thì có tính lại được BCE?",
+        "answer": "Em cần xác suất. Cùng báo 1 có thể do p bằng 0,51 hoặc 0,99. Khi y bằng 1, hai mức phạt là 0,673 và 0,010.",
+        "pic": "loss80"
       }
     },
     "6.3": {
       "reason": "Lồi nghĩa là khi đi dọc một hướng trong không gian tham số, độ dốc không giảm. Với điểm tuyến tính z, xác suất p = sigmoid(z) và mất mát BCE, đạo hàm theo z là p − y. Khi z tăng thì p tăng còn nhãn y cố định, nên độ dốc này tăng.",
       "work": "Với một mẫu có x = 2, z = 2w + b. Khi w tăng một lượng nhỏ, z tăng gấp đôi lượng ấy nên đạo hàm theo w là 2(p − y). Vì đạo hàm của sigmoid theo z là p(1 − p), lấy đạo hàm theo w thêm lần nữa được 2 × 2p(1 − p) = 4p(1 − p). Biểu thức không âm vì 0 < p < 1. Với nhiều cột, thay 2 bằng mức thay đổi của z theo hướng đang xét. Bình phương mức ấy vẫn không âm. Lấy trung bình trên các mẫu giữ nguyên dấu.",
       "cases": {
-        "A": "Lồi giúp loại bỏ cực tiểu cục bộ kém hơn, nhưng phương trình p phụ thuộc vào hàm mũ của tham số. Thường vẫn phải lặp để tìm nghiệm.",
-        "B": "Có thể xuất hiện đoạn phẳng. Nếu một cột luôn bằng 0, thay trọng số cột đó không làm z đổi. Độ cong bằng 0 vẫn phù hợp với tính lồi.",
-        "C": "Với y = 1 và p = 0,5, BCE bằng 0,693 còn bình phương bằng 0,25. Đạo hàm theo z của bình phương còn có thêm thừa số 2p(1 − p).",
-        "D": "Chỉ hai nhãn 0 và 1 đã đủ viết hai khoản phạt −ln(1 − p) và −ln p. Bài này chính là trường hợp nhị phân."
+        "A": "Lồi giúp loại bỏ cực tiểu cục bộ kém hơn, nhưng phương trình p phụ thuộc vào hàm mũ của tham số. Thường vẫn phải lặp để tìm nghiệm. Chỉ có b và hai lớp xuất hiện với tỉ lệ 3 đối 1 là trường hợp đặc biệt có thể giải b = ln 3. Từ “luôn” trong A đòi hỏi nhiều hơn trường hợp này.",
+        "B": "Có thể xuất hiện đoạn phẳng. Nếu một cột luôn bằng 0, thay trọng số cột đó không làm z đổi. Độ cong bằng 0 vẫn phù hợp với tính lồi. Nếu các cột độc lập tuyến tính thì mọi hướng khác 0 làm ít nhất một điểm thay đổi. Khi đó độ cong dương theo mọi hướng khác 0 ở tham số hữu hạn.",
+        "C": "Với y = 1 và p = 0,5, BCE bằng 0,693 còn bình phương bằng 0,25. Đạo hàm theo z của bình phương còn có thêm thừa số 2p(1 − p). Cho p giảm từ 0,1 về 0,01 với y bằng 1. BCE tăng thêm ln 10, còn bình phương chỉ tăng từ 0,81 lên 0,9801.",
+        "D": "Chỉ hai nhãn 0 và 1 đã đủ viết hai khoản phạt −ln(1 − p) và −ln p. Bài này chính là trường hợp nhị phân. Với nhiều lớp loại trừ nhau, người ta thường dùng softmax để cho ra nhiều xác suất có tổng 1 rồi tính entropy chéo. Đó là phiên bản khác của cùng nguyên tắc."
       },
       "cues": {
         "A": "Tính lồi giúp biết một cực tiểu cục bộ là cực tiểu toàn cục. Nó không cho sẵn công thức tính các trọng số chỉ trong một bước.",
         "C": "Cho nhãn 1 và xác suất gần 0. Lỗi bình phương gần 1, trong khi âm log xác suất có thể lớn tùy ý. Hai cách phạt khác nhau.",
         "D": "Chỉ với hai nhãn 0 và 1 ta đã dùng được cross-entropy. Hai xác suất cần thiết là p và 1 − p."
+      },
+      "tutorial": {
+        "lead": "Xác định biến đang thay đổi. Mẫu và nhãn được giữ cố định. Ta thay các trọng số của điểm tuyến tính, qua sigmoid để được p, rồi tính BCE. Hỏi về độ cong theo **tham số**.",
+        "eq": "$$\\ell=-y\\ln p-(1-y)\\ln(1-p)$$",
+        "why": "Đạo hàm theo p bằng $(p-y)/(p(1-p))$. Nhân với $dp/dz=p(1-p)$ còn $p-y$. Đạo hàm thêm theo z cho $p(1-p)$. Dấu không âm của độ cong phải được giữ khi đổi từ z sang trọng số.",
+        "question": "Lồi có đồng nghĩa tìm được trọng số hữu hạn tốt nhất không?",
+        "reply": "Em thử hai điểm x bằng −1 và 1, nhãn lần lượt 0 và 1, b bằng 0. Với w dương, tăng w mãi làm cả hai mức phạt tiến về 0. Không w hữu hạn nào đạt 0. Lồi vẫn có thể không đạt cực tiểu.",
+        "more": "Có cách kiểm tra đồng thời mọi trọng số và b không?",
+        "answer": "Em thêm cột 1 vào X cho b, gọi ma trận mới là A. Theo hướng v, mẫu i có độ cong $p_i(1-p_i)(Av)_i^2$. Cộng các số không âm rồi chia N vẫn không âm. Đây là phép kiểm tra Hessian nửa xác định dương.",
+        "pic": "-"
       }
     },
     "6.4": {
       "reason": "Cần tính phần một mẫu đóng góp cho đạo hàm theo trọng số thứ j. Thừa số quyết định là **sai lệch dự đoán trừ nhãn**. Khi hai số cùng tiến sát 1 thì hiệu tiến sát 0. Nhân với đặc trưng hữu hạn giữ cố định vẫn cho giới hạn 0.",
       "work": "Giữ x = 2, y = 1. Tăng xác suất từ 0,9 lên 0,99 rồi 0,999. Các tích lần lượt là −0,2, −0,02, −0,002. Mỗi lần giảm phần thiếu xuống mười lần, độ lớn đóng góp cũng giảm mười lần.",
       "cases": {
-        "A": "Nếu p = 0,001 và x = 2 thì tích bằng −1,998. Dấu âm cũng có thể xuất hiện trong đề gốc, nhưng độ lớn khác hẳn.",
-        "B": "Đổi x thành −2 làm tích dương. Để được gần +2 khi y = 1, p phải gần 0. Chỉ xét dấu của x chưa đủ xác định độ lớn.",
-        "C": "Đây là kết luận khi tiến tới giới hạn với x cố định. Với x rất lớn, vẫn phải thay số để xem p đã đủ sát 1 hay chưa.",
-        "D": "Số 1 là giá trị nhãn. Với x = 1, chính nhãn đó còn phải bị trừ khỏi p, nên kết quả gần 0. Nếu đổi y thành 0 thì mới gần 1."
+        "A": "Nếu p = 0,001 và x = 2 thì tích bằng −1,998. Dấu âm cũng có thể xuất hiện trong đề gốc, nhưng độ lớn khác hẳn. Đổi p từ 0,001 thành 0,999 trong khi giữ x bằng 2, dấu âm giữ nguyên nhưng trị tuyệt đối giảm 999 lần.",
+        "B": "Đổi x thành −2 làm tích dương. Để được gần +2 khi y = 1, p phải gần 0. Chỉ xét dấu của x chưa đủ xác định độ lớn. Nếu x âm và p tiến dần về 1, số dương ấy cũng tiến về 0. Phương án B cần thêm điều kiện về độ lớn.",
+        "C": "Đây là kết luận khi tiến tới giới hạn với x cố định. Với x rất lớn, vẫn phải thay số để xem p đã đủ sát 1 hay chưa. Với N bằng 10 và x bằng 2, mức −0,002 trước chia chỉ còn −0,0002 trong trung bình. Dòng khác có thể đóng góp lớn hơn.",
+        "D": "Số 1 là giá trị nhãn. Với x = 1, chính nhãn đó còn phải bị trừ khỏi p, nên kết quả gần 0. Nếu đổi y thành 0 thì mới gần 1. Có thể tạo tích đúng 1 bằng cách chọn x = −1000, p = 0,999 và y = 1. Đó là một giá trị riêng, không phải giới hạn khi cố định x."
       },
       "cues": {
         "A": "Nếu xᵢⱼ dương, tích có thể âm. Để biết có âm lớn hay không, còn phải xem ŷ cách 1 bao xa.",
         "B": "Đặc trưng âm có thể đổi dấu của tích thành dương. Nhưng độ lớn của ŷ − 1 vẫn thu nhỏ khi dự đoán tiến sát 1.",
         "D": "Thay ngay ŷ và y bằng 1 trong phép tính giới hạn, ta có (1 − 1)xᵢⱼ = 0. Tích không giữ nguyên giá trị của nhãn."
+      },
+      "tutorial": {
+        "lead": "Đề hỏi **phần của một dòng**, chưa cộng các dòng khác. Chỉ số i chỉ mẫu, j chỉ cột. Ký hiệu $\\hat y_i$ trong đề là xác suất p trước ngưỡng. Đọc “gần 1” thành “còn thiếu một lượng nhỏ”.",
+        "eq": "$$g_{ij}=(p_i-y_i)x_{ij}$$",
+        "why": "Với BCE, lấy đạo hàm theo điểm cho p trừ y. Trọng số cột j làm điểm thay đổi theo hệ số $x_{ij}$ nên ta nhân hệ số ấy. Để tính phần trong trung bình J còn phải chia N.",
+        "question": "Có thể khẳng định đóng góp âm khi y = 1 không?",
+        "reply": "Hiệu p trừ 1 âm. Em còn phải xem dấu của x. Với x bằng −2 và p bằng 0,999, tích là +0,002. Kết luận về độ lớn khác với kết luận về dấu.",
+        "more": "Xác suất 0,999 đã đủ để xem gradient nhỏ chưa?",
+        "answer": "Nếu x bằng một triệu, tích là −1000. Khi giữ x hữu hạn rồi cho p tiến dần tới 1 thì tích mới tiến về 0. Với một p cụ thể, em sẽ kiểm tra đơn vị và độ lớn x.",
+        "pic": "-"
       }
     },
     "6.5": {
       "reason": "Giữ nguyên các đầu vào và nhãn đã quan sát. Hợp lý cực đại so các bộ tham số bằng cách hỏi **bộ nào gán xác suất lớn hơn cho đúng dãy nhãn đó**. Với các mẫu độc lập khi biết đầu vào và tham số, ta nhân xác suất từng kết quả thật.",
       "work": "Hai nhãn là 1 rồi 0. Mô hình thứ nhất cho xác suất lớp 1 lần lượt 0,8 và 0,3. Tích cần so là 0,8 × (1 − 0,3) = 0,56. Mô hình thứ hai cho 0,9 và 0,4, tích bằng 0,9 × 0,6 = 0,54. Cả hai cùng đoán trúng hai nhãn ở ngưỡng 0,5 nhưng mô hình đầu được ưu tiên.",
       "cases": {
-        "A": "Khoảng cách hình học cần một thước đo trong không gian đầu vào. Ở đây biết hai xác suất và hai nhãn đã đủ xếp hạng mà chưa cần tọa độ từng mẫu.",
-        "B": "Dòng thứ hai là chỗ phải đổi sang phần bù. Nhân thẳng 0,8 với 0,3 lại tính xác suất của dãy 1 rồi 1, sai dữ kiện quan sát.",
-        "C": "Cực đại lề là cách chọn ranh giới của SVM. Hai mô hình có thể cùng đường phân chia nhưng gán xác suất khác nhau và có hợp lý khác nhau.",
-        "D": "Dùng cùng một số hệ số vẫn có thể thu được hai tích khác nhau như trên. Muốn ưu tiên ít hệ số cần thêm quy tắc chọn hoặc phạt mô hình."
+        "A": "Khoảng cách hình học cần một thước đo trong không gian đầu vào. Ở đây biết hai xác suất và hai nhãn đã đủ xếp hạng mà chưa cần tọa độ từng mẫu. Hai điểm có cùng khoảng cách tuyệt đối tới biên nhưng thuộc hai phía khác nhau. Nếu cùng mang nhãn 1, hai xác suất dành cho nhãn thật có thể khác nhau.",
+        "B": "Dòng thứ hai là chỗ phải đổi sang phần bù. Nhân thẳng 0,8 với 0,3 lại tính xác suất của dãy 1 rồi 1, sai dữ kiện quan sát. Ta chỉ thay đổi mô hình trong lúc so sánh. Chọn lại nhãn sao cho tích lớn sẽ làm thay đổi bài toán ban đầu.",
+        "C": "Cực đại lề là cách chọn ranh giới của SVM. Hai mô hình có thể cùng đường phân chia nhưng gán xác suất khác nhau và có hợp lý khác nhau. Nhân cả trọng số và b với hai giữ nguyên biên 0,5 nhưng đổi xác suất 0,75 thành 0,9. Tích hợp lý có thể thay đổi trên cùng biên.",
+        "D": "Dùng cùng một số hệ số vẫn có thể thu được hai tích khác nhau như trên. Muốn ưu tiên ít hệ số cần thêm quy tắc chọn hoặc phạt mô hình. Đặt một hệ số thành 0 bằng điều chuẩn có thể làm mô hình đơn giản hơn. Tiêu chí ưu tiên tính đơn giản ấy là một lựa chọn bổ sung."
       },
       "cues": {
         "A": "Khoảng cách cho biết điểm ở gần biên đến đâu. Hợp lý cực đại cần biết mô hình gán xác suất bao nhiêu cho nhãn thật của điểm ấy.",
         "C": "Tìm dải phân cách rộng là tiêu chí của SVM. Với logistic, hai mô hình chia đúng như nhau vẫn có thể gán xác suất rất khác nhau.",
         "D": "Hai bộ trọng số có cùng số thành phần vẫn có thể cho xác suất quan sát nhãn rất khác nhau. Chỉ đếm số tham số không phân biệt được chúng."
+      },
+      "tutorial": {
+        "lead": "Ở bài toán này ta đã biết đặc trưng và nhãn. Việc còn lại là so **giá trị tham số**. Xác suất ghi bên cạnh mỗi mẫu là xác suất lớp 1. Cần chọn đúng phần ứng với nhãn thật trước khi nhân.",
+        "eq": "$$L(w,b)=\\prod_i p_i^{y_i}(1-p_i)^{1-y_i}$$",
+        "why": "Dấu tích yêu cầu nhân qua các dòng. Điều kiện để làm vậy là độc lập có điều kiện khi đã biết đầu vào và tham số. Mỗi thừa số là xác suất của một biến Bernoulli nhận đúng kết quả đã ghi.",
+        "question": "Tại sao chương trình lại tìm giá trị nhỏ nhất nếu đề nói cực đại?",
+        "reply": "Vì em đã đổi mục tiêu sang âm log của tích. Log giữ thứ tự, dấu âm đảo thứ tự. Với hai tích 0,56 và 0,54, BCE trung bình lần lượt là 0,290 và 0,308, vẫn chọn mô hình đầu.",
+        "more": "Hàm hợp lý bằng 0,56 nghĩa là mô hình chắc chắn đúng 56%?",
+        "answer": "Đó là xác suất của dãy nhãn cụ thể dưới tham số đang thử. Nếu cả hai nhãn được dự đoán đúng, accuracy có thể là 100% dù tích chỉ bằng 0,56.",
+        "pic": "-"
       }
     },
     "6.6": {
@@ -633,75 +683,125 @@ COURSE[5].guide = {
       "reason": "Tách việc cho điểm, đổi điểm thành xác suất và quyết định nhãn. Phép nhân trọng số với đặc trưng rồi cộng bias cho điểm z. Sigmoid nhận đúng một số z và trả về p = 1/(1 + e⁻ᶻ), xác suất mô hình gán cho lớp 1.",
       "work": "Một mẫu có z = ln 3. Phần mũ bằng 1/3 nên p = 1/(1 + 1/3) = 0,75. Nếu ngưỡng là 0,5 thì chọn lớp 1. Đặt ngưỡng 0,8 lại cho lớp 0. Trong cả hai lần, đầu ra của sigmoid vẫn là 0,75.",
       "cases": {
-        "A": "Điểm z có thể bằng −2 hoặc 5. Xác suất sau sigmoid luôn nằm giữa 0 và 1 nên không thể nhận mọi số thực.",
-        "B": "Thử z = 0, hai lớp cùng nhận 0,5. Khi z tăng, phần mũ ở mẫu giảm, do đó p tăng. Sigmoid giữ thứ tự điểm và đổi thang biểu diễn.",
-        "C": "Ranh giới ở ngưỡng 0,5 là nơi z = 0. Hình dạng đường thẳng đến từ công thức tuyến tính của z. Sigmoid riêng nó có đồ thị chữ S theo z.",
-        "D": "Ngay trên biên z = 0, khoảng cách tới biên bằng 0 nhưng sigmoid lại trả 0,5. Hai đại lượng khác nhau ngay tại mốc dễ kiểm tra nhất."
+        "A": "Điểm z có thể bằng −2 hoặc 5. Xác suất sau sigmoid luôn nằm giữa 0 và 1 nên không thể nhận mọi số thực. Nếu giữ nguyên đầu ra z để dự báo một đại lượng liên tục, ta đang dùng đầu ra tuyến tính. Câu hỏi yêu cầu bước tiếp theo.",
+        "B": "Thử z = 0, hai lớp cùng nhận 0,5. Khi z tăng, phần mũ ở mẫu giảm, do đó p tăng. Sigmoid giữ thứ tự điểm và đổi thang biểu diễn. Để tự kiểm, tính logit của 0,75. Kết quả ln(0,75/0,25) = ln 3 khớp điểm xuất phát.",
+        "C": "Ranh giới ở ngưỡng 0,5 là nơi z = 0. Hình dạng đường thẳng đến từ công thức tuyến tính của z. Sigmoid riêng nó có đồ thị chữ S theo z. Khi nâng ngưỡng lên 0,8, ta tìm các đầu vào cho z bằng ln 4. Đường mức dời đi dù công thức sigmoid giữ nguyên.",
+        "D": "Ngay trên biên z = 0, khoảng cách tới biên bằng 0 nhưng sigmoid lại trả 0,5. Hai đại lượng khác nhau ngay tại mốc dễ kiểm tra nhất. Ở ngưỡng 0,5, khoảng cách trong không gian đầu vào là trị tuyệt đối của z chia cho độ dài vector w khác 0. Đây là phép đo có đơn vị của tọa độ."
       },
       "cues": {
         "A": "Điểm z đã có thể là một số thực bất kỳ trước khi đi qua sigmoid. Việc còn thiếu là chuyển điểm đó về thang xác suất.",
         "C": "Mốc phân chia phụ thuộc vào biểu thức tuyến tính và ngưỡng ta chọn. Sigmoid cho một xác suất ngay cả khi ta chưa đặt ngưỡng phân lớp.",
         "D": "Khoảng cách hình học cần biết cả độ dài vector pháp tuyến. Sigmoid chỉ nhận một điểm số z rồi biến đổi số ấy."
+      },
+      "tutorial": {
+        "lead": "Hãy xem đầu vào và đầu ra của **riêng hàm sigmoid**. Có ba công việc nối tiếp. Tính điểm bằng đặc trưng và trọng số, tính xác suất lớp 1 rồi mới quyết định nhãn.",
+        "eq": "$$z=w^\\top x+b,\\quad p=\\sigma(z)$$",
+        "why": "Ở đây $w^\\top x$ là tổng các tích hệ số với đặc trưng. Hàm sigmoid cho xác suất tăng liên tục vì khi z tăng, $e^{-z}$ giảm và mẫu số nhỏ lại.",
+        "question": "Tại sao hình sigmoid cong nhưng biên phân lớp lại thẳng?",
+        "reply": "Trục ngang của chữ S là điểm z. Còn trên mặt phẳng hai đặc trưng, giữ p bằng 0,5 nghĩa là giữ $w_1x_1+w_2x_2+b=0$. Đó là đường thẳng nếu hai trọng số không cùng bằng 0.",
+        "more": "Cùng khoảng cách tới biên thì có cùng p không?",
+        "answer": "Em thử w = 1, b = 0. Hai điểm x = −1 và x = 1 cùng cách biên 1 đơn vị. Xác suất là 0,269 và 0,731. Khoảng cách tuyệt đối bỏ mất phía của điểm.",
+        "pic": "scores"
       }
     },
     "6.12": {
       "reason": "p là xác suất cho lớp 1, còn 1 − p dành cho lớp 0. Ta cần lấy âm log của đúng phần mà mô hình dành cho kết quả thực tế. Nhân với y và 1 − y giúp giữ đúng một trong hai số hạng.",
       "work": "Thế y = 1 vào A, phần sau nhân 0 nên còn −log p. Thế y = 0, phần đầu mất đi nên còn −log(1 − p). Thử p = 0,9 với log tự nhiên, hai mức phạt là 0,105 và 2,303. Phạt lớn hơn khi nhãn thật nhận ít xác suất hơn.",
       "cases": {
-        "A": "Dấu âm biến log của một xác suất nhỏ hơn 1 thành khoản phạt dương. Khi xác suất dành cho nhãn thật tiến đến 1, log tiến về 0 nên phạt cũng tiến về 0.",
-        "B": "Với p = 0,9 và y = 0, bình phương sai số là 0,81. Đây là cách chấm bình phương trên một mẫu, không cho mức phạt log 2,303.",
-        "C": "Cùng trường hợp đó, trị tuyệt đối cho 0,9. Dùng cách này, tăng p thêm 0,01 luôn tăng phạt thêm 0,01 khi y = 0, khác độ nhạy của log.",
-        "D": "Hinge loss thường dùng điểm có dấu và nhãn ±1. Với nhãn 0 của bài, biểu thức D luôn cho 1 bất kể p, nên không phân biệt dự báo 0,1 và 0,9."
+        "A": "Dấu âm biến log của một xác suất nhỏ hơn 1 thành khoản phạt dương. Khi xác suất dành cho nhãn thật tiến đến 1, log tiến về 0 nên phạt cũng tiến về 0. Thay y bằng 0 và p bằng 0,9. Xác suất dành cho nhãn thật là 0,1. Log tự nhiên âm nên cần dấu âm để nhận phạt 2,303.",
+        "B": "Với p = 0,9 và y = 0, bình phương sai số là 0,81. Đây là cách chấm bình phương trên một mẫu, không cho mức phạt log 2,303. Nếu chia trung bình các số hạng B cho nhiều mẫu thì được MSE. Mỗi số hạng bị chặn trên bởi 1 với p trong khoảng từ 0 đến 1.",
+        "C": "Cùng trường hợp đó, trị tuyệt đối cho 0,9. Dùng cách này, tăng p thêm 0,01 luôn tăng phạt thêm 0,01 khi y = 0, khác độ nhạy của log. Tại p bằng 0,9 nếu tăng lên 0,91 với nhãn 0, BCE tăng khoảng 0,105. Độ thay đổi lớn hơn nhiều so với 0,01 ở C.",
+        "D": "Hinge loss thường dùng điểm có dấu và nhãn ±1. Với nhãn 0 của bài, biểu thức D luôn cho 1 bất kể p, nên không phân biệt dự báo 0,1 và 0,9. Muốn dùng hinge đúng quy ước, đổi nhãn bằng t = 2y − 1 và thay p bằng điểm có dấu z. Khi đó mẫu âm mới thực sự ảnh hưởng tới mức phạt qua z."
       },
       "cues": {
         "B": "Nếu y = 1 và p rất gần 0, bình phương sai số gần 1. Cross-entropy còn tăng vượt 1 vì mô hình gần như phủ nhận nhãn thật.",
         "C": "Với y = 1 và p = 0,5, trị tuyệt đối bằng 0,5 còn −ln(0,5) xấp xỉ 0,693. Chỉ một lần thay số đã phân biệt được hai công thức.",
         "D": "Thử y = 0. Biểu thức này luôn cho 1 bất kể p là bao nhiêu. Một hàm chấm xác suất cần phân biệt p = 0,01 với p = 0,99 khi nhãn là 0."
+      },
+      "tutorial": {
+        "lead": "Từ khóa là **một mẫu**. Không cần cộng qua dữ liệu. Hãy kiểm tra cả hai nhãn vì một biểu thức tình cờ cho kết quả đúng với y bằng 1 có thể sai ở y bằng 0.",
+        "eq": "$$\\ell=-\\ln\\big(p^y(1-p)^{1-y}\\big)$$",
+        "why": "Khai triển log của tích thành tổng, hạ số mũ xuống trước mỗi log, giữ dấu trừ bên ngoài cả ngoặc. Đề viết log, ở đây ta tính với cơ số e.",
+        "question": "Nếu bỏ dấu trừ ngoài ngoặc thì tối ưu thế nào?",
+        "reply": "Lúc đó em được log của xác suất nhãn thật. Phải tối đa hóa nó. Nếu vẫn tối thiểu hóa, em sẽ ưu tiên xác suất gần 0 cho chính điều đã xảy ra.",
+        "more": "Đổi từ ln sang log cơ số 2 có đổi mô hình tối ưu không?",
+        "answer": "Mọi mức phạt được chia cho ln 2, một số dương. Với bài toán không phạt thêm, tập nghiệm giữ nguyên. Trị số loss và độ lớn gradient sẽ đổi.",
+        "pic": "loss90"
       }
     },
     "6.13": {
       "reason": "Đóng góp của một mẫu vào gradient theo trọng số là (p − y)x. Với x cố định, khi xác suất p tiến sát nhãn y, thừa số p − y tiến về 0 và kéo tích về 0. Cần xét cả xác suất lẫn nhãn thật.",
       "work": "Giữ x = 3 và p = 0,99. Nếu y = 1, ta có (0,99 − 1) × 3 = −0,03. Nếu y = 0, cùng dự đoán đó cho (0,99 − 0) × 3 = 2,97. Đổi nhãn đã làm độ lớn tăng 99 lần.",
       "cases": {
-        "A": "Khi p gần 1 nhưng y bằng 0 thì hệ số nhân x gần 1, vì thế đóng góp còn gần nguyên x. Nếu x rất nhỏ cần xét thêm thang đo của x.",
-        "B": "Xa biên có thể đồng nghĩa với tự tin đúng hoặc tự tin sai. Hai dòng cùng p ở ví dụ giữ nguyên khoảng cách nhưng gradient rất khác nhau.",
-        "C": "Điều này đúng cả cho lớp 0. Với y = 0, p = 0,001 và x = 3, tích chỉ còn 0,003. Đây là một cách làm tích nhỏ, không phải cách duy nhất.",
-        "D": "Tốc độ học η chỉ được nhân vào sau khi có gradient. Với η = 0 và gradient 2,97 thì bước cập nhật bằng 0 còn gradient vẫn là 2,97."
+        "A": "Khi p gần 1 nhưng y bằng 0 thì hệ số nhân x gần 1, vì thế đóng góp còn gần nguyên x. Nếu x rất nhỏ cần xét thêm thang đo của x. Với x = 3 và y = 1, dự báo 0,01 cho tích −2,97. Tự tin sai về lớp còn lại cũng không khiến độ dốc nhỏ đi.",
+        "B": "Xa biên có thể đồng nghĩa với tự tin đúng hoặc tự tin sai. Hai dòng cùng p ở ví dụ giữ nguyên khoảng cách nhưng gradient rất khác nhau. Ở cùng khoảng cách, nhân w và b với số dương lớn hơn 1 cũng có thể làm xác suất tiến gần đầu mút hơn.",
+        "C": "Điều này đúng cả cho lớp 0. Với y = 0, p = 0,001 và x = 3, tích chỉ còn 0,003. Đây là một cách làm tích nhỏ, không phải cách duy nhất. Nếu đổi cách ghi nhãn để xét lớp 0, điều kiện vẫn hoạt động vì chính trị tuyệt đối của p trừ y quyết định phần sai lệch.",
+        "D": "Tốc độ học η chỉ được nhân vào sau khi có gradient. Với η = 0 và gradient 2,97 thì bước cập nhật bằng 0 còn gradient vẫn là 2,97. Thử thay η bằng 0,1 mà giữ nguyên dữ liệu và tham số. Bước đi trở thành −0,297, còn độ dốc 2,97 vẫn vậy."
       },
       "cues": {
         "A": "Nếu p rất gần đầu mút đối diện nhãn thật, độ lớn của p − y gần 1. Khi đó nhân với x gần như giữ nguyên độ lớn của x.",
         "B": "Đứng rất xa biên cho biết mô hình tự tin. Còn thiếu thông tin quan trọng là điểm ấy ở đúng phía hay sai phía so với nhãn thật.",
         "D": "Có thể ép trọng số đứng yên bằng cách đặt η bằng 0. Làm thế không thay đổi độ dốc của hàm mất mát ở vị trí hiện tại."
+      },
+      "tutorial": {
+        "lead": "Gạch dưới chữ **gradient**. Đạo hàm mô tả độ dốc trước khi chọn độ dài bước. Giả sử mô hình dùng BCE với sigmoid, dữ liệu giữ cố định và đang xét một mẫu.",
+        "eq": "$$g_w=(p-y)x,\\quad\\Delta w=-\\eta g_w$$",
+        "why": "Số thứ nhất đo sự nhạy của phạt với trọng số. Số thứ hai là lượng thay đổi định áp dụng trong một bước GD. Chỉ biểu thức thứ hai chứa tốc độ học.",
+        "question": "Chỉ biết mẫu nằm xa đường biên có đủ không?",
+        "reply": "Em cần biết nó nằm về phía nhãn nào. Nếu ở phía lớp 1 và p gần 1 nhưng nhãn thật là 0, hiệu p trừ y gần 1. Chính dữ kiện bị thiếu này khiến B không đủ.",
+        "more": "Khi cả vector x bằng 0 thì mẫu bị bỏ qua hoàn toàn à?",
+        "answer": "Mọi đạo hàm theo w đều bằng 0, nhưng đạo hàm theo b vẫn là p trừ y. Chẳng hạn p bằng 0,9 và y bằng 0 còn cho 0,9 ở bias.",
+        "pic": "-"
       }
     },
     "6.14": {
       "reason": "Trọng số wⱼ chỉ đi vào điểm số qua tích wⱼxⱼ. Nếu cả cột xⱼ đều bằng 0 thì đổi wⱼ không làm thay đổi dự đoán trên bất cứ dòng nào. Khi không có phần phạt riêng, mất mát phẳng theo hướng đó.",
       "work": "Giả sử hai mẫu có p − y bằng 0,7 và −0,4. Gradient trung bình theo wⱼ là (0,7 × 0 + (−0,4) × 0)/2 = 0. Nếu wⱼ khởi đầu bằng 5, bước GD với η = 0,1 cho 5 − 0,1 × 0 = 5.",
       "cases": {
-        "A": "Đừng đặt wⱼ bằng 0 chỉ vì đạo hàm bằng 0. Nó giữ giá trị ban đầu, có thể khác 0. Thêm phạt bình phương sẽ thay đổi kết luận.",
-        "B": "Công thức nhân với 0, không chia cho 0. Mỗi mẫu cho đúng một số hạng bằng 0 dù mô hình đang sai nhiều.",
-        "C": "Muốn một cột đại diện cho hệ số chặn thì cột đó phải chứa toàn số 1, để mỗi dòng nhận thêm đúng cùng một lượng wⱼ.",
-        "D": "Ngay khi mọi tích đều bằng 0 và bias cũng bằng 0, điểm z = 0 cho sigmoid bằng 0,5. Các cột khác còn có thể làm xác suất tăng hoặc giảm."
+        "A": "Đừng đặt wⱼ bằng 0 chỉ vì đạo hàm bằng 0. Nó giữ giá trị ban đầu, có thể khác 0. Thêm phạt bình phương sẽ thay đổi kết luận. Nếu tất cả dữ liệu huấn luyện đều có cột này bằng 0, giá trị hệ số trên mẫu mới có cột khác 0 chưa được dữ liệu huấn luyện xác định.",
+        "B": "Công thức nhân với 0, không chia cho 0. Mỗi mẫu cho đúng một số hạng bằng 0 dù mô hình đang sai nhiều. Chỉ có N ở mẫu số, N là số hàng và được giả sử dương. Không có phép nghịch đảo nào theo x.",
+        "C": "Muốn một cột đại diện cho hệ số chặn thì cột đó phải chứa toàn số 1, để mỗi dòng nhận thêm đúng cùng một lượng wⱼ. Thử wⱼ bằng 5. Cột toàn 1 cộng 5 vào từng điểm còn cột toàn 0 cộng đúng 0, cho hai tác động khác nhau.",
+        "D": "Ngay khi mọi tích đều bằng 0 và bias cũng bằng 0, điểm z = 0 cho sigmoid bằng 0,5. Các cột khác còn có thể làm xác suất tăng hoặc giảm. Đặt b bằng ln 3 và mọi đầu vào bằng 0. Điểm là ln 3, cho p bằng 0,75. Một ví dụ đã đủ loại kết luận luôn bằng 0."
       },
       "cues": {
         "B": "Cột bằng 0 xuất hiện dưới dạng thừa số trong đạo hàm. Không có bước nào chia cho phần tử 0 của cột ấy.",
         "C": "Muốn một hệ số luôn được cộng vào điểm số, ta nhân nó với cột toàn 1. Nhân với cột toàn 0 lại xóa đóng góp của hệ số.",
         "D": "Một cột bằng 0 chỉ loại một số hạng trong z. Ngay cả khi cả tổng z bằng 0 thì sigmoid vẫn cho 1/2."
+      },
+      "tutorial": {
+        "lead": "Cố định **một cột j trên mọi hàng i**. Đề đang dùng GD thuần và chỉ lấy đạo hàm của mất mát dữ liệu. Đừng thay tất cả trọng số hay tất cả các cột còn lại bằng 0.",
+        "eq": "$$g_j=\\frac1N\\sum_i(p_i-y_i)x_{ij}$$",
+        "why": "Mỗi trọng số nhận một tổng riêng. Trong tổng của cột j, số nhân bên phải luôn bằng 0. Đổi wⱼ từ 5 sang 500 vẫn để mọi điểm của tập học như cũ.",
+        "question": "Một dòng có x bằng 0 đã đủ làm trọng số đứng yên chưa?",
+        "reply": "Em cần xem các dòng khác. Nếu mẫu sau có x bằng 2, sai lệch −0,4, gradient trung bình của hai dòng là −0,4. Với η bằng 0,1 thì w tăng 0,04.",
+        "more": "Nếu cột toàn số 1 thì sao?",
+        "answer": "Đạo hàm cột ấy bằng trung bình p trừ y, giống đạo hàm theo b. Nếu đã có b, chuyển một lượng từ hệ số này sang b và giữ tổng có thể cho cùng mọi điểm.",
+        "pic": "zeroColumn"
       }
     },
     "6.15": {
       "reason": "Bình phương sai số là hàm lồi theo xác suất p. Nhưng khi học, ta đổi trọng số để p chạy qua đường cong sigmoid. Phép ghép này có thể làm mất tính lồi theo trọng số, đồng thời làm tín hiệu sửa rất yếu khi dự đoán sai với độ tự tin cao.",
       "work": "Giữ x = 1, b = 0, y = 1. Đạo hàm của (p − 1)² theo trọng số là 2(p − 1)p(1 − p). Khi tăng trọng số để p từ 0,01 lên 0,1, đạo hàm từ −0,0196 xuống −0,162. Độ dốc giảm khi đi sang phải là phản ví dụ cho tính lồi.",
       "cases": {
-        "A": "Với nhãn nhị phân và sigmoid hữu hạn, bình phương lỗi dương, nhưng BCE cũng dương. Dấu của giá trị hàm không phân biệt được độ khó khi tối ưu.",
-        "B": "Ở p = 0,01, mô hình dự đoán rất sai. BCE cho đạo hàm −0,99 trong khi đạo hàm bình phương chỉ khoảng −0,0196 do còn nhân hệ số nhỏ p(1 − p).",
-        "C": "Chính phép tính ở trên cho ta hai giá trị đạo hàm cụ thể. Tại p = 0,1, thay số được 2 × (−0,9) × 0,1 × 0,9 = −0,162. Đây là một đạo hàm hữu hạn.",
-        "D": "Ta có thể dùng MSE để chấm mạng dự báo nhiệt độ hoặc một cây hồi quy. Đáp án này giới hạn quá mức các mô hình dùng được sai số bình phương."
+        "A": "Với nhãn nhị phân và sigmoid hữu hạn, bình phương lỗi dương, nhưng BCE cũng dương. Dấu của giá trị hàm không phân biệt được độ khó khi tối ưu. Một hàm lồi như $w^2+1$ dương ở mọi điểm. Dời đồ thị lên một đơn vị giữ nguyên độ cong.",
+        "B": "Ở p = 0,01, mô hình dự đoán rất sai. BCE cho đạo hàm −0,99 trong khi đạo hàm bình phương chỉ khoảng −0,0196 do còn nhân hệ số nhỏ p(1 − p). Đề in nhắc nguy cơ gặp cực tiểu địa phương kém. Điều được chứng minh bởi hai độ dốc là mất bảo đảm lồi, chưa phải mọi lần chạy đều mắc kẹt.",
+        "C": "Chính phép tính ở trên cho ta hai giá trị đạo hàm cụ thể. Tại p = 0,1, thay số được 2 × (−0,9) × 0,1 × 0,9 = −0,162. Đây là một đạo hàm hữu hạn. Ngay cả khi hai dự báo trùng nhau, bình phương chênh lệch vẫn có đạo hàm bằng 0 theo sai lệch. Góc gãy tại 0 là tính chất của trị tuyệt đối.",
+        "D": "Ta có thể dùng MSE để chấm mạng dự báo nhiệt độ hoặc một cây hồi quy. Đáp án này giới hạn quá mức các mô hình dùng được sai số bình phương. Điểm mấu chốt là đầu ra phụ thuộc thế nào vào tham số. Với dự báo trực tiếp z = wx + b thì đạo hàm bậc hai của bình phương theo w là 2x², luôn không âm."
       },
       "cues": {
         "A": "Mức phạt dương không giải thích khó khăn khi học. Cần xem độ dốc thay đổi thế nào khi đổi trọng số.",
         "C": "Bình phương có đạo hàm cả tại sai lệch 0 và sigmoid cũng trơn. Vấn đề là độ cong sau khi ghép, không nằm ở việc có tính được đạo hàm hay không.",
         "D": "Chỉ cần có đích và dự báo dạng số là đã tính được bình phương chênh lệch. Điều phải xét là tối ưu hàm ấy theo trọng số có thuận lợi hay không."
+      },
+      "tutorial": {
+        "lead": "Đề hỏi trở ngại **khi học trọng số**. Hãy giữ nhãn và đầu vào cố định rồi xem độ dốc thay đổi ra sao khi tăng trọng số. Đây là cách phân biệt lồi với khả vi.",
+        "eq": "$$\\frac{d(p-y)^2}{dz}=2(p-y)p(1-p)$$",
+        "why": "Đạo hàm của bình phương theo p là hai lần sai lệch. Đạo hàm sigmoid theo z bằng p nhân phần bù. Nhân hai tốc độ thay đổi giữ lại một hệ số rất nhỏ ở hai đuôi.",
+        "question": "Không lồi có chắc chắn sinh ra nhiều cực tiểu không?",
+        "reply": "Không. Với một mẫu x bằng 1, y bằng 1, b bằng 0, tăng w mãi vẫn giảm bình phương sai số. Hàm này không lồi trên toàn trục nhưng chẳng có cực tiểu hữu hạn. Điểm chính là mất bảo đảm của bài toán lồi.",
+        "more": "Tại sao BCE không bị nghẽn như vậy khi sai tự tin?",
+        "answer": "Đạo hàm BCE theo p là $(p-y)/(p(1-p))$. Qua sigmoid ta nhân lại với chính mẫu số ấy nên còn p trừ y. Với nhãn 1 và p sát 0, kết quả sát −1.",
+        "pic": "slopes"
       }
     },
     "6.16": {

@@ -12,7 +12,7 @@ const glossaryButton = '<button type="button" class="soft" data-glossary>Tra ký
 const deepLink = (ch, id, i) => route(ch, "ly-thuyet", id) + "/" + parts[i];
 const sectionOf = (ch, id) => COURSE[ch].theory.find(s => s.id === id);
 function loadStudy(ch) {
-  return Promise.all([loadPart(ch,"theory"),loadPart(ch,"guide"),
+  return Promise.all([...(ch===5?[script("app/logistic.js")]:[]),loadPart(ch,"theory"),loadPart(ch,"guide"),
     script(`app/explain-${ch < 5 ? "14" : "58"}.js`), script("app/explainer.js"), script("content/terms.js"), script("app/diagrams.js")]);
 }
 function reading(ch,s,i) {
@@ -63,7 +63,7 @@ function labScope(container) {
   };
 }
 function enableZoom(root){
-  root.querySelectorAll(".drawing:has(>svg), .sim-svg-wrap").forEach(region=>{
+  root.querySelectorAll(".drawing:has(>svg), .lr-practice .drawing:has(>img), .sim-svg-wrap").forEach(region=>{
     if(region.querySelector(".zoom-plot")||region.previousElementSibling?.classList.contains("plot-controls"))return;
     const button=document.createElement("button");
     button.type="button";

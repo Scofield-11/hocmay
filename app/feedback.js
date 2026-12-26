@@ -23,7 +23,7 @@ function optionDecision(id,ok,picked) {
 function feedback(ch,q,choice,reviewTools) {
   const owner=q.chapter||ch, section=sectionOf(owner,q.topic);
   const guide=COURSE[owner].guide, [read,ask,solution]=guide.questions[q.id];
-  const {reason,work,cases,cues}=guide.solutions[q.id];
+  const {reason,work,cases,cues,tutorial}=guide.solutions[q.id];
   const current=q.options[LETTERS.indexOf(choice)];
   const rejected=current && !q.accept.includes(choice);
   const options=q.options.map((o,k)=>{
@@ -41,7 +41,23 @@ function feedback(ch,q,choice,reviewTools) {
   const topic=guide.lessons[q.topic], extra=Object.entries(guide.notes[q.id]||{});
   const illustration=["7.10","7.14"].includes(q.id)?ringSplit():
     answerFigures[q.id]?drawing(answerFigures[q.id],q.id):"";
-  const partsList=[
+  const partsList=tutorial?[
+    ["read","Đọc đề và tính thử",Logistic.blocks([tutorial.lead,["math",tutorial.eq],tutorial.why])+
+      (tutorial.pic==="-"?"":Logistic.blocks([["plot",tutorial.pic]]))+
+      `<p class="worked-answer">${rich(work)}</p>`+
+      (guide.checks[q.id]?checkTable(guide.checks[q.id]):""),true],
+    ["compare","Đối chiếu từng phương án",`<ul class="reasons">${comparison}</ul>
+      <a class="soft" href="${route(owner,"ly-thuyet",q.topic)}">${svg("book-open")}Ôn lại mục lý thuyết</a>`+
+      Logistic.blocks([["oral",tutorial.question,tutorial.reply]]),true],
+    ["variant","Thử đổi dữ kiện",`<small>Câu bổ sung · Tự biên soạn</small><p>${rich(ask)}</p>
+      <details class="hint"><summary>Xem cách giải</summary><p>${rich(solution)}</p></details>`,true],
+    ["calc","Cách kiểm tra khác",`<p>${rich(read)}</p>${extra.map(([l,note])=>`<p><b>${l}.</b> ${rich(note)}</p>`).join("")}`],
+    ["base","Công thức và nguồn gốc",`<p>${rich(section.condition)}</p>${section.formula.split(/,\\q+uad\s*/).map(t=>math(t,true)).join("")}
+      <p>${rich(section.example)}</p>${studySources(owner,section)}
+      <a class="soft" href="${deepLink(owner,q.topic,1)}">${svg("book-open")}Xem cách lập công thức</a>`],
+    ["simulation","Thử trên đồ thị",`<p>${rich(window.EXPLAINERS[q.topic].simPrompt)}</p><div data-lab="${q.topic}"></div>`],
+    ["oral","Vấn đáp thêm",Logistic.blocks([["oral",tutorial.more,tutorial.answer]])]
+  ]:[
     ["read","Kiểm chứng từng bước",`<p class="worked-answer">${rich(work)}</p>
       ${guide.checks[q.id]?checkTable(guide.checks[q.id]):""}
       ${illustration}`,true],
@@ -63,7 +79,7 @@ function feedback(ch,q,choice,reviewTools) {
   const log=state.attempts[q.id]||[];
   const key=q.accept.split("").join(" hoặc ");
   const answerLabel=letter=>`<strong>${letter}. ${rich(q.options[LETTERS.indexOf(letter)].text)}</strong>`;
-  return `<div class="explanation">
+  return `<div class="explanation${tutorial?" lr-feedback":""}">
     <h2>Vì sao ${rejected?"loại "+choice+" và ":""}chọn ${key}?</h2>
     <div class="first-why">
       ${rejected?`<div class="chosen-why">${answerLabel(choice)}<p>${rich(cues[choice])}</p></div>`:""}

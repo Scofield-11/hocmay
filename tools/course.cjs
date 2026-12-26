@@ -41,6 +41,7 @@ function searchSource({ chapters, bank, terms, ex }) {
         s.title,
         [
           ...s.body,
+          ...(s.book || []).flat(Infinity),
           ...Object.values(terms).filter(t=>t[4]===s.id).map(t=>t[0].replaceAll("|"," ")),
           ...bank[c.id].guide.lessons[s.id].slice(0,4),
           ...b.guide.viva[s.id],
@@ -71,7 +72,7 @@ function searchSource({ chapters, bank, terms, ex }) {
         "thuc-hanh",
         p.id,
         p.label + " · " + p.title,
-        [p.prompt,b.guide.python[p.id]].join(" "),
+        [p.prompt,b.guide.python[p.id],...(p.tutorial || []).flat(Infinity)].join(" "),
       ]);
   }
   return "const SEARCH_INDEX = " + JSON.stringify(index) + ";\n";
