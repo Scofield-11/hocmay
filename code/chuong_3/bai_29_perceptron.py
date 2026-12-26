@@ -16,20 +16,20 @@ class Perceptron:
         for epoch in range(self.epochs):
             for i in range(n_samples):
                 z = np.dot(X[i], self.weights) + self.bias
-                y_pred = 1 if z >= 0 else 0
+                y_pred = 1 if z >= 0 else -1
 
-                error = y[i] - y_pred
-                self.weights += self.learning_rate * error * X[i]
-                self.bias += self.learning_rate * error
+                if y[i] != y_pred:
+                    self.weights += self.learning_rate * y[i] * X[i]
+                    self.bias += self.learning_rate * y[i]
 
     def predict(self, X):
         z = np.dot(X, self.weights) + self.bias
-        return np.where(z >= 0, 1, 0)
+        return np.where(z >= 0, 1, -1)
 
 
 if __name__ == "__main__":
     X = np.array([[0, 0], [0, 1], [1, 0], [1, 1]])
-    y = np.array([0, 0, 0, 1])
+    y = np.array([-1, -1, -1, 1])
 
     model = Perceptron(learning_rate=0.1, epochs=100)
     model.fit(X, y)
